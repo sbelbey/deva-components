@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.1] - Sin publicar
+
+### Corregido
+- `deva-components/ui` ya no lleva `react-dom` adentro: lo pone la app (`peerDependency` `react-dom >= 18`). Empaquetado, hacía `require("react")` y en DEVA (webpack, build ESM) la app no arrancaba: «Dynamic require of "react" is not supported». `ui.mjs` baja de 1,27 MB a 105 KB. Un test verifica el build (DEVA-663).
+
 ## [1.1.0] - 2026-11-09
 
 ### Agregado

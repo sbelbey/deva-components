@@ -1,6 +1,6 @@
 {
   "name": "deva-components",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Hooks de búsqueda sin estilo de la familia DEVA (estudio, médico, diagnóstico, obra social, paciente, bioquímico, planilla)",
   "license": "UNLICENSED",
   "type": "module",
@@ -44,7 +44,8 @@
     "test:react19": "npm i --prefix .react19 --no-package-lock --silent react@^19 react-dom@^19 @testing-library/react@^16 @testing-library/dom@^10 && vitest run -c vitest.react19.config.ts"
   },
   "peerDependencies": {
-    "react": ">=18"
+    "react": ">=18",
+    "react-dom": ">=18"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.5",
@@ -53,6 +54,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
+    "@types/node": "^20.19.43",
     "@types/react": "^18.3.31",
     "@types/react-dom": "^18.3.7",
     "date-fns": "^4.4.0",

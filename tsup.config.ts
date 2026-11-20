@@ -7,7 +7,9 @@ export default defineConfig({
   clean: true,
   sourcemap: false,
   target: 'es2019',
-  external: ['react', 'react/jsx-runtime'],
+  // React y ReactDOM los pone la app (peer). Empaquetados, react-dom hace
+  // require("react") y en ESM bajo webpack revienta (DEVA-663).
+  external: ['react', 'react-dom', /^react\//, /^react-dom\//],
   outExtension({ format }) {
     return { js: format === 'esm' ? '.mjs' : '.cjs' };
   },
