@@ -1,6 +1,6 @@
 # Changelog
 
-## [Sin publicar] (1.5.0)
+## [1.2.0] - 2026-12-02
 
 ### Agregado
 - Tanda 1 de DEVA-235 (DEVA-776), elegida por uso real en DEVA, Nexus, portal y lab: `Dialog` (foco que entra y no se escapa y vuelve al cerrar, Escape y clic en el fondo piden cerrar con el motivo, scroll de la página trabado, apilados: responde sólo el de arriba, `dismissible` para cuando guarda), `ConfirmDialog` (el del portal: foco en «Volver», no se cierra mientras procesa), `Switch` y `Checkbox` (controles nativos: Espacio, formularios, `indeterminate`), `Textarea` (etiqueta flotante, contador, `autoGrow` hasta `maxRows`). `Button` suma `tone="danger"`. 59 pruebas nuevas; la verificación por mutación (40 roturas) las detecta todas.
@@ -8,7 +8,7 @@
 - Tanda 2B de DEVA-235 (DEVA-794), piezas interactivas: `Select` (campo con etiqueta flotante y lista que ninguna tabla ni diálogo recorta; el valor es el id de la opción; placeholder u opción vacía «Todos», error, ayuda, versión baja y campo oculto para formularios; Enter, Espacio y flechas abren, flechas, Inicio/Fin y RePág/AvPág mueven saltando las deshabilitadas, escribir una letra busca, Escape cierra sin cerrar el diálogo de afuera), `Tabs` y `TabPanel` (pestañas accesibles con una sola pestaña en el orden del Tab, flechas que saltean las deshabilitadas, insignias, orientación vertical y activación manual), `Menu` (menú de acciones con separadores, acciones peligrosas y deshabilitadas, el foco entra a la lista y vuelve al botón al cerrar) y `Pagination` (números con «…» como MUI, anterior y siguiente, y el resumen «1–25 de 130»). Las listas comparten la navegación con teclado y la posición fija. 246 pruebas nuevas; la verificación por mutación (233 roturas) las detecta todas.
 - Tanda 2C de DEVA-235 (DEVA-796), avisos y paneles: `ToastProvider` y `useToast()` (avisos informativos, de éxito, de advertencia y de error: se anuncian a lectores de pantalla sin robar el foco, se cierran solos a los 5 segundos o a mano, se pausan mientras se los mira con el mouse o se los recorre con el teclado, con una acción opcional como «Deshacer», el mismo `id` actualiza en vez de duplicar, se ven 4 a lo sumo y Escape no los cierra) y `Sheet` (panel lateral a la derecha, a la izquierda o abajo, con el mismo contrato que `Dialog`). `Dialog` y `Sheet` comparten ahora un mismo núcleo (`useModalBehavior`) para el foco, el scroll, Escape y la pila de ventanas; el comportamiento de `Dialog` no cambia. 126 pruebas nuevas; la verificación por mutación (197 roturas entre `Toast`, `Sheet` y el núcleo compartido) las detecta todas.
 
-## [1.1.1] - Sin publicar
+## [1.1.1] - 2026-11-20
 
 ### Corregido
 - `deva-components/ui` ya no lleva `react-dom` adentro: lo pone la app (`peerDependency` `react-dom >= 18`). Empaquetado, hacía `require("react")` y en DEVA (webpack, build ESM) la app no arrancaba: «Dynamic require of "react" is not supported». `ui.mjs` baja de 1,27 MB a 105 KB. Un test verifica el build (DEVA-663).

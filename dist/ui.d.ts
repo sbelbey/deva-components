@@ -1,5 +1,5 @@
 import * as react from 'react';
-import { ReactNode, ButtonHTMLAttributes, SVGProps, InputHTMLAttributes, Ref, FocusEvent, KeyboardEvent, TextareaHTMLAttributes } from 'react';
+import { ReactNode, ButtonHTMLAttributes, SVGProps, InputHTMLAttributes, Ref, FocusEvent, KeyboardEvent, TextareaHTMLAttributes, HTMLAttributes } from 'react';
 import { a as SearchOption, B as BiochemistLike, e as DiagnosisLike, D as DoctorLike, I as InsuranceLike, P as PatientLike, g as DniScanResult, c as StudyLike, d as StudyProfileLike, E as ExactStudyMatch, W as WorksheetLike } from './worksheet-jTbuVCv_.js';
 
 interface AlertProps {
@@ -809,7 +809,10 @@ interface MultiComboboxProps<T> extends ComboboxFieldProps {
  */
 declare function MultiCombobox<T>({ search, text, onInputChange, value, onChange, hideSelected, limitTags, showSecondary, onKeyDown, preventEnterWhileSearching, label, disabled, error, helperText, placeholder, size, required, name, id, inputRef, autoFocus, loading, noOptionsText, loadingText, listboxMinWidth, className, }: MultiComboboxProps<T>): react.JSX.Element;
 
-type DialogCloseReason = 'escape' | 'backdrop' | 'close';
+/** Por qué se pidió cerrar: Escape, clic en el fondo o el botón «Cerrar» de la cabecera. */
+type ModalCloseReason = 'escape' | 'backdrop' | 'close';
+
+type DialogCloseReason = ModalCloseReason;
 interface DialogProps {
     open: boolean;
     /** Se llama cuando la persona pide cerrar, con el motivo. Cerrarlo de verdad es cosa del padre. */
@@ -857,6 +860,71 @@ interface ConfirmDialogProps {
  * acción, para que un Enter apurado no borre nada.
  */
 declare function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel, tone, busy, busyLabel, onConfirm, onClose, }: ConfirmDialogProps): react.JSX.Element;
+
+type SheetCloseReason = ModalCloseReason;
+interface SheetProps {
+    open: boolean;
+    /** Se llama cuando la persona pide cerrar, con el motivo. Cerrarlo de verdad es cosa del padre. */
+    onClose: (reason: SheetCloseReason) => void;
+    title: string;
+    /** Texto corto bajo el título; también describe el panel para lectores de pantalla. */
+    description?: string;
+    children?: ReactNode;
+    /** Acciones al pie (botones). */
+    footer?: ReactNode;
+    /** Borde al que se ancla el panel. */
+    side?: 'right' | 'left' | 'bottom';
+    /** Ancho a los costados, alto abajo. */
+    size?: 'sm' | 'md' | 'lg';
+    /** `false` mientras guarda o procesa: Escape, el fondo y la cruz no cierran. */
+    dismissible?: boolean;
+    className?: string;
+}
+/**
+ * Panel lateral de la familia DEVA (el Drawer de MUI de DEVA y el Sheet de shadcn de Nexus): lo mismo que el
+ * `Dialog` (foco que entra y no se escapa y vuelve, Escape y clic en el fondo piden cerrar con el motivo, scroll
+ * de la página trabado, con varios apilados responde sólo el de arriba) pero anclado a un borde.
+ */
+declare function Sheet({ open, onClose, title, description, children, footer, side, size, dismissible, className, }: SheetProps): react.ReactPortal | null;
+
+type ToastTone = 'info' | 'success' | 'warn' | 'danger';
+type ToastPlacement = 'top-right' | 'top-left' | 'top-center' | 'bottom-right' | 'bottom-left' | 'bottom-center';
+interface ToastOptions {
+    title?: string;
+    message: ReactNode;
+    tone?: ToastTone;
+    /** Milisegundos hasta que se cierra solo. `0` (o negativo o infinito): no se cierra solo. */
+    duration?: number;
+    /** Botón dentro del aviso («Deshacer»). Al apretarlo se ejecuta y el aviso se cierra. */
+    action?: {
+        label: string;
+        onClick: () => void;
+    };
+    /** Con un id que ya está en pantalla se actualiza ese aviso en vez de sumar otro. */
+    id?: string;
+}
+interface ToastApi {
+    /** Muestra (o actualiza) un aviso y devuelve su id. */
+    toast: (options: ToastOptions) => string;
+    /** Cierra el aviso con ese id; sin id, cierra todos. */
+    dismiss: (id?: string) => void;
+}
+interface ToastProviderProps {
+    children?: ReactNode;
+    /** Esquina o borde donde se apilan los avisos. */
+    placement?: ToastPlacement;
+    /** Máximo de avisos a la vista: al pasarse sale el más viejo. */
+    limit?: number;
+}
+/**
+ * Sistema de avisos de la familia DEVA (el Snackbar/Alert de MUI de DEVA, Sonner de Nexus). Se pone una vez en la
+ * raíz y cualquier pantalla llama a `useToast().toast({ message })`. Los avisos se anuncian sin robar el foco, se
+ * cierran solos a los 5 segundos (o a mano), se pausan mientras se los mira o se los toca con el teclado, el
+ * mismo `id` actualiza en vez de duplicar y se ven a lo sumo `limit`.
+ */
+declare function ToastProvider({ children, placement, limit }: ToastProviderProps): react.JSX.Element;
+/** Acceso a los avisos desde cualquier pantalla dentro de un `ToastProvider`. */
+declare function useToast(): ToastApi;
 
 interface CheckboxProps {
     checked: boolean;
@@ -921,4 +989,240 @@ interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
 /** Área de texto de varios renglones, con la etiqueta flotante de `TextField`. */
 declare function Textarea({ label, value, onChange, rows, autoGrow, maxRows, showCount, maxLength, error, helperText, wrapperClassName, className, id, ...props }: TextareaProps): react.JSX.Element;
 
-export { Alert, type AlertProps, AuthLayout, type AuthLayoutProps, BiochemistAutocomplete, type BiochemistAutocompleteProps, BrandLockup, type BrandLockupProps, Button, type ButtonProps, Calendar, type CalendarProps, Cell, Checkbox, type CheckboxProps, ChevronDownIcon, ChevronRightIcon, CloseIcon, type ColorMode, ColorModeSwitch, type ColorModeSwitchProps, Combobox, type ComboboxFieldProps, type ComboboxProps, type ComboboxSearch, ConfirmDialog, type ConfirmDialogProps, DataTable, type DataTableColumn, type DataTableProps, DatePicker, type DatePickerProps, DiagnosisAutocomplete, type DiagnosisAutocompleteProps, Dialog, type DialogCloseReason, type DialogProps, DoctorAutocomplete, type DoctorAutocompleteProps, EyeIcon, FileDropzone, type FileDropzoneProps, FilterIcon, FilterToolbar, type FilterToolbarProps, type InputChangeReason, InsuranceAutocomplete, type InsuranceAutocompleteProps, InsuranceMultiAutocomplete, type InsuranceMultiAutocompleteProps, ListPage, type ListPageProps, LockIcon, type LoginCredentials, LoginForm, type LoginFormProps, MultiCombobox, type MultiComboboxProps, PasswordField, type PasswordFieldProps, PasswordInput, type PasswordInputProps, PatientDniAutocomplete, type PatientDniAutocompleteProps, SearchField, type SearchFieldProps, SearchIcon, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Spinner, type SpinnerProps, StatusDot, type StatusDotProps, StudyAutocomplete, type StudyAutocompleteProps, type StudyEnterTools, StudyMultiAutocomplete, type StudyMultiAutocompleteProps, Switch, type SwitchProps, TextField, type TextFieldProps, Textarea, type TextareaProps, Tip, type TipProps, UploadIcon, UserIcon, WarnIcon, WorksheetAutocomplete, type WorksheetAutocompleteProps, type WorksheetEnterTools, WorksheetMultiAutocomplete, type WorksheetMultiAutocompleteProps, useComboboxText };
+type BadgeTone = 'neutral' | 'info' | 'success' | 'warn' | 'danger';
+interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+    children?: ReactNode;
+    tone?: BadgeTone;
+    size?: 'sm' | 'md';
+    /** `soft` fondo suave, `solid` color pleno, `outline` sólo borde. */
+    variant?: 'soft' | 'solid' | 'outline';
+    /** Ícono decorativo antes del texto. */
+    icon?: ReactNode;
+    /** Puntito de color antes del texto (estado). */
+    dot?: boolean;
+    /** Si se pasa, es un Chip: muestra un botón «quitar» que llama a esta función. */
+    onRemove?: () => void;
+    /** Nombre del botón quitar para lectores de pantalla («Quitar Hemograma»). */
+    removeLabel?: string;
+}
+/**
+ * Etiqueta corta de estado o categoría (el Badge de shadcn de Nexus y el Chip de MUI de DEVA). Con `onRemove` es un
+ * Chip: el botón quitar es un `<button>` con nombre accesible; Backspace y Delete no quitan, sólo Enter o Espacio
+ * sobre el botón.
+ */
+declare function Badge({ children, tone, size, variant, icon, dot, onRemove, removeLabel, className, ...rest }: BadgeProps): react.JSX.Element;
+
+interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'onClick'> {
+    /** Etiqueta que se dibuja (`div` por defecto). */
+    as?: 'div' | 'section' | 'article' | 'aside' | 'li';
+    padding?: 'none' | 'sm' | 'md';
+    /** Si se pasa, toda la tarjeta es clickeable (botón con foco, Enter y Espacio). */
+    onClick?: () => void;
+    /** Fuerza o apaga el comportamiento de botón. Por defecto, es interactiva si tiene `onClick`. */
+    interactive?: boolean;
+}
+/**
+ * Tarjeta: superficie con borde y sombra suave (Card de MUI y de shadcn). Estática por defecto; con `onClick` se
+ * comporta como un botón (`role="button"`, foco visible, Enter y Espacio). Para dividirla en partes usá
+ * `CardHeader`, `CardContent` y `CardFooter` con `padding="none"`.
+ */
+declare function Card({ as, padding, onClick, interactive, className, onKeyDown, children, ...rest }: CardProps): react.JSX.Element;
+interface CardHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+    title: ReactNode;
+    description?: ReactNode;
+    /** Algo a la derecha del título (un botón, un menú). */
+    action?: ReactNode;
+    /** Nivel del encabezado del título (3 por defecto). */
+    headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+}
+/** Cabecera de la tarjeta: título como encabezado, descripción corta y una acción a la derecha. */
+declare function CardHeader({ title, description, action, headingLevel, className, ...rest }: CardHeaderProps): react.JSX.Element;
+declare function CardContent({ className, ...rest }: HTMLAttributes<HTMLDivElement>): react.JSX.Element;
+declare function CardFooter({ className, ...rest }: HTMLAttributes<HTMLDivElement>): react.JSX.Element;
+
+interface SkeletonProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
+    /** `text` una línea, `rect` un bloque, `circle` un círculo (avatar). */
+    variant?: 'text' | 'rect' | 'circle';
+    /** Número = píxeles; texto = cualquier medida CSS («50%», «2rem»). */
+    width?: number | string;
+    height?: number | string;
+}
+/**
+ * Lugar reservado mientras algo carga (Skeleton de MUI y de shadcn). Es decorativo para lectores de pantalla:
+ * para anunciar la carga envolvelo en un `SkeletonGroup`. Pulsa, salvo que la persona pidió menos movimiento.
+ */
+declare function Skeleton({ variant, width, height, className, style, ...rest }: SkeletonProps): react.JSX.Element;
+interface SkeletonTextProps extends HTMLAttributes<HTMLDivElement> {
+    /** Cantidad de líneas (3 por defecto). La última es más corta. */
+    lines?: number;
+}
+/** Párrafo de líneas de carga; con más de una, la última es más corta como en un texto real. */
+declare function SkeletonText({ lines, className, ...rest }: SkeletonTextProps): react.JSX.Element;
+interface SkeletonGroupProps extends HTMLAttributes<HTMLDivElement> {
+    /** Lo que lee el lector de pantalla («Cargando…» por defecto). */
+    label?: string;
+    children?: ReactNode;
+}
+/** Agrupa esqueletos y anuncia la carga una sola vez (`role="status"` con texto sólo para lectores). */
+declare function SkeletonGroup({ label, children, ...rest }: SkeletonGroupProps): react.JSX.Element;
+
+interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+    title: ReactNode;
+    description?: ReactNode;
+    /** Ícono grande y decorativo sobre el título. */
+    icon?: ReactNode;
+    /** Qué hacer ahora (un botón, un enlace). */
+    action?: ReactNode;
+    size?: 'sm' | 'md';
+    /** Nivel del encabezado del título (3 por defecto). */
+    headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
+}
+/**
+ * Pantalla o sección sin datos: ícono, título, explicación y la acción para salir de ahí. Es contenido fijo de la
+ * página, no un aviso: no usa `role="status"` y no lo anuncian los lectores de pantalla por sí solo.
+ */
+declare function EmptyState({ title, description, icon, action, size, headingLevel, className, ...rest }: EmptyStateProps): react.JSX.Element;
+
+interface SelectOption {
+    /** Id de la opción: es lo que guarda y devuelve el campo. */
+    value: string;
+    label: string;
+    disabled?: boolean;
+}
+interface SelectProps {
+    /** Etiqueta flotante, como la de `TextField`. */
+    label: string;
+    options: readonly SelectOption[];
+    /** Valor (id) de la opción elegida. Controlado: el campo siempre muestra lo que dice `value`. */
+    value: string;
+    /** Se llama al elegir una opción distinta de la actual. */
+    onChange: (value: string) => void;
+    /** Texto que se ve mientras no hay nada elegido. */
+    placeholder?: string;
+    /** Agrega una primera opción «sin valor» (por ejemplo «Todos») que se elige con valor `''`. */
+    emptyOption?: string;
+    /** Marca el campo con error y muestra `helperText` en rojo. */
+    error?: boolean;
+    helperText?: string;
+    disabled?: boolean;
+    /** Con nombre, el valor viaja en los formularios (campo oculto). */
+    name?: string;
+    id?: string;
+    /** Versión baja (tablas y filtros): la etiqueta queda sólo para lectores de pantalla. */
+    compact?: boolean;
+    /** Clases del contenedor (ancho, margen). */
+    className?: string;
+}
+/**
+ * Campo de selección con lista desplegable, como el Select de MUI que usa DEVA y el de Radix/shadcn de Nexus. Es un
+ * botón (`role="combobox"`) y una lista en un portal fijo que ninguna tabla ni diálogo recorta.
+ *
+ * - Teclado: Enter, Espacio y las flechas abren; flechas, Inicio/Fin y RePág/AvPág mueven (saltean las
+ *   deshabilitadas, las flechas dan la vuelta); Enter o Espacio eligen; escribir letras busca; Escape cierra sin
+ *   cerrar el diálogo de afuera; Tab cierra.
+ * - El foco queda siempre en el botón (la opción resaltada va en `aria-activedescendant`).
+ */
+declare function Select({ label, options, value, onChange, placeholder, emptyOption, error, helperText, disabled, name, id, compact, className, }: SelectProps): react.JSX.Element;
+
+interface TabItem {
+    id: string;
+    label: string;
+    disabled?: boolean;
+    /** Insignia al lado del nombre (por ejemplo la cantidad de pendientes). El cero se muestra. */
+    badge?: ReactNode;
+}
+interface TabsProps {
+    /** Nombre del grupo de pestañas para lectores de pantalla («Paciente»). */
+    label: string;
+    tabs: readonly TabItem[];
+    /** Id de la pestaña elegida. Controlado. */
+    value: string;
+    onChange: (id: string) => void;
+    /**
+     * `auto`: las flechas eligen la pestaña a la que llegan (el valor por defecto de Radix y MUI).
+     * `manual`: las flechas sólo mueven el foco y se elige con Enter o Espacio.
+     */
+    activation?: 'auto' | 'manual';
+    orientation?: 'horizontal' | 'vertical';
+    /** Contenido de la pestaña elegida (dentro de su `tabpanel`). Alternativa a los hijos `TabPanel`. */
+    renderPanel?: (tab: TabItem) => ReactNode;
+    /** Paneles como hijos: `<TabPanel value="id">…</TabPanel>`. */
+    children?: ReactNode;
+    /** Clases del contenedor (ancho, margen). */
+    className?: string;
+}
+/** Panel de una pestaña, para usar como hijo de `Tabs`: sólo se dibuja el de la pestaña elegida. */
+declare function TabPanel({ value, children, className }: {
+    value: string;
+    children?: ReactNode;
+    className?: string;
+}): react.JSX.Element | null;
+/**
+ * Pestañas de la familia DEVA, con el patrón WAI-ARIA que siguen las de MUI (DEVA) y Radix (Nexus): `tablist`,
+ * `tab` y `tabpanel` enlazados, una sola pestaña en el orden del Tab (roving tabindex), flechas, Inicio y Fin que
+ * saltean las deshabilitadas y dan la vuelta, y activación automática (o manual con `activation="manual"`).
+ */
+declare function Tabs({ label, tabs, value, onChange, activation, orientation, renderPanel, children, className, }: TabsProps): react.JSX.Element;
+
+interface MenuItem {
+    id: string;
+    label: string;
+    /** Ícono decorativo antes del texto. */
+    icon?: ReactNode;
+    /** Se llama al elegir la acción; el menú ya se cerró y el foco ya volvió al botón. */
+    onSelect: () => void;
+    disabled?: boolean;
+    /** `danger`: acción destructiva (Eliminar), con el color de peligro. */
+    tone?: 'danger';
+}
+/** Un elemento del menú: una acción o la línea `'separator'` entre grupos. */
+type MenuEntry = MenuItem | 'separator';
+interface MenuProps {
+    /** Lo que se ve en el botón que abre el menú («Más», un ícono). */
+    trigger: ReactNode;
+    /** Nombre del botón para lectores de pantalla; hace falta si el botón sólo tiene un ícono. */
+    triggerLabel?: string;
+    items: readonly MenuEntry[];
+    /** Con qué borde del botón se alinea la lista. */
+    align?: 'start' | 'end';
+    disabled?: boolean;
+    /** Clases del botón. */
+    triggerClassName?: string;
+}
+/**
+ * Menú desplegable de acciones, como el Menu de MUI que usa DEVA y el DropdownMenu de Radix/shadcn de Nexus. La
+ * lista cuelga del body en una posición fija (ninguna tabla ni diálogo la recorta).
+ *
+ * - Abre con clic, Enter, Espacio o ArrowDown (ArrowUp abre en la última acción). El foco entra a la lista.
+ * - Flechas (dan la vuelta), Inicio/Fin y escribir letras mueven el foco y saltean separadores y deshabilitadas.
+ * - Enter, Espacio o un clic ejecutan y cierran; el foco vuelve al botón antes de correr la acción.
+ * - Escape cierra (sin cerrar el diálogo de afuera) y devuelve el foco al botón; Tab cierra y sigue desde el botón;
+ *   un clic afuera cierra.
+ */
+declare function Menu({ trigger, triggerLabel, items, align, disabled, triggerClassName }: MenuProps): react.JSX.Element;
+
+interface PaginationProps {
+    /** Página actual, desde 1. Controlado. */
+    page: number;
+    pageCount: number;
+    onChange: (page: number) => void;
+    /** Páginas vecinas de la actual a cada lado. */
+    siblingCount?: number;
+    /** Páginas que se muestran siempre en cada punta. */
+    boundaryCount?: number;
+    /** Con `pageSize` y `total` se muestra el resumen «1–25 de 130». */
+    pageSize?: number;
+    total?: number;
+    /** Apaga todos los botones (mientras carga). */
+    disabled?: boolean;
+    /** Clases del `nav`. */
+    className?: string;
+}
+/**
+ * Paginador como el Pagination de MUI que usa DEVA y el de shadcn de Nexus: anterior, números con elipsis y
+ * siguiente, dentro de un `nav` «Paginación». La página actual lleva `aria-current="page"`. Tocar la página actual
+ * no avisa. Con `pageSize` y `total` suma el resumen «1–25 de 130».
+ */
+declare function Pagination({ page, pageCount, onChange, siblingCount, boundaryCount, pageSize, total, disabled, className, }: PaginationProps): react.JSX.Element;
+
+export { Alert, type AlertProps, AuthLayout, type AuthLayoutProps, Badge, type BadgeProps, type BadgeTone, BiochemistAutocomplete, type BiochemistAutocompleteProps, BrandLockup, type BrandLockupProps, Button, type ButtonProps, Calendar, type CalendarProps, Card, CardContent, CardFooter, CardHeader, type CardHeaderProps, type CardProps, Cell, Checkbox, type CheckboxProps, ChevronDownIcon, ChevronRightIcon, CloseIcon, type ColorMode, ColorModeSwitch, type ColorModeSwitchProps, Combobox, type ComboboxFieldProps, type ComboboxProps, type ComboboxSearch, ConfirmDialog, type ConfirmDialogProps, DataTable, type DataTableColumn, type DataTableProps, DatePicker, type DatePickerProps, DiagnosisAutocomplete, type DiagnosisAutocompleteProps, Dialog, type DialogCloseReason, type DialogProps, DoctorAutocomplete, type DoctorAutocompleteProps, EmptyState, type EmptyStateProps, EyeIcon, FileDropzone, type FileDropzoneProps, FilterIcon, FilterToolbar, type FilterToolbarProps, type InputChangeReason, InsuranceAutocomplete, type InsuranceAutocompleteProps, InsuranceMultiAutocomplete, type InsuranceMultiAutocompleteProps, ListPage, type ListPageProps, LockIcon, type LoginCredentials, LoginForm, type LoginFormProps, Menu, type MenuEntry, type MenuItem, type MenuProps, MultiCombobox, type MultiComboboxProps, Pagination, type PaginationProps, PasswordField, type PasswordFieldProps, PasswordInput, type PasswordInputProps, PatientDniAutocomplete, type PatientDniAutocompleteProps, SearchField, type SearchFieldProps, SearchIcon, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Select, type SelectOption, type SelectProps, Sheet, type SheetCloseReason, type SheetProps, Skeleton, SkeletonGroup, type SkeletonGroupProps, type SkeletonProps, SkeletonText, type SkeletonTextProps, Spinner, type SpinnerProps, StatusDot, type StatusDotProps, StudyAutocomplete, type StudyAutocompleteProps, type StudyEnterTools, StudyMultiAutocomplete, type StudyMultiAutocompleteProps, Switch, type SwitchProps, type TabItem, TabPanel, Tabs, type TabsProps, TextField, type TextFieldProps, Textarea, type TextareaProps, Tip, type TipProps, type ToastApi, type ToastOptions, type ToastPlacement, ToastProvider, type ToastProviderProps, type ToastTone, UploadIcon, UserIcon, WarnIcon, WorksheetAutocomplete, type WorksheetAutocompleteProps, type WorksheetEnterTools, WorksheetMultiAutocomplete, type WorksheetMultiAutocompleteProps, useComboboxText, useToast };

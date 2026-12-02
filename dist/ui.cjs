@@ -22,10 +22,15 @@ var ui_exports = {};
 __export(ui_exports, {
   Alert: () => Alert,
   AuthLayout: () => AuthLayout,
+  Badge: () => Badge,
   BiochemistAutocomplete: () => BiochemistAutocomplete,
   BrandLockup: () => BrandLockup,
   Button: () => Button,
   Calendar: () => Calendar,
+  Card: () => Card,
+  CardContent: () => CardContent,
+  CardFooter: () => CardFooter,
+  CardHeader: () => CardHeader,
   Cell: () => Cell,
   Checkbox: () => Checkbox,
   ChevronDownIcon: () => ChevronDownIcon,
@@ -39,6 +44,7 @@ __export(ui_exports, {
   DiagnosisAutocomplete: () => DiagnosisAutocomplete,
   Dialog: () => Dialog,
   DoctorAutocomplete: () => DoctorAutocomplete,
+  EmptyState: () => EmptyState,
   EyeIcon: () => EyeIcon,
   FileDropzone: () => FileDropzone,
   FilterIcon: () => FilterIcon,
@@ -48,27 +54,38 @@ __export(ui_exports, {
   ListPage: () => ListPage,
   LockIcon: () => LockIcon,
   LoginForm: () => LoginForm,
+  Menu: () => Menu,
   MultiCombobox: () => MultiCombobox,
+  Pagination: () => Pagination,
   PasswordField: () => PasswordField,
   PasswordInput: () => PasswordInput,
   PatientDniAutocomplete: () => PatientDniAutocomplete,
   SearchField: () => SearchField,
   SearchIcon: () => SearchIcon,
   SegmentedControl: () => SegmentedControl,
+  Select: () => Select,
+  Sheet: () => Sheet,
+  Skeleton: () => Skeleton,
+  SkeletonGroup: () => SkeletonGroup,
+  SkeletonText: () => SkeletonText,
   Spinner: () => Spinner,
   StatusDot: () => StatusDot,
   StudyAutocomplete: () => StudyAutocomplete,
   StudyMultiAutocomplete: () => StudyMultiAutocomplete,
   Switch: () => Switch,
+  TabPanel: () => TabPanel,
+  Tabs: () => Tabs,
   TextField: () => TextField,
   Textarea: () => Textarea,
   Tip: () => Tip,
+  ToastProvider: () => ToastProvider,
   UploadIcon: () => UploadIcon,
   UserIcon: () => UserIcon,
   WarnIcon: () => WarnIcon,
   WorksheetAutocomplete: () => WorksheetAutocomplete,
   WorksheetMultiAutocomplete: () => WorksheetMultiAutocomplete,
-  useComboboxText: () => useComboboxText
+  useComboboxText: () => useComboboxText,
+  useToast: () => useToast
 });
 module.exports = __toCommonJS(ui_exports);
 
@@ -3628,16 +3645,10 @@ function WorksheetMultiAutocomplete(props) {
 }
 
 // src/ui/components/Dialog.tsx
-var import_react28 = require("react");
 var import_react_dom4 = require("react-dom");
-var import_jsx_runtime32 = require("react/jsx-runtime");
-var SIZES = {
-  sm: "max-w-sm",
-  md: "max-w-lg",
-  lg: "max-w-3xl",
-  xl: "max-w-6xl",
-  full: "max-w-[calc(100vw-2rem)]"
-};
+
+// src/ui/primitives/useModalBehavior.ts
+var import_react28 = require("react");
 var FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 var stack = [];
 var scrollLocks = 0;
@@ -3653,18 +3664,11 @@ function unlockScroll() {
   scrollLocks -= 1;
   if (scrollLocks === 0) document.body.style.overflow = previousOverflow;
 }
-var focusables = (root) => root ? Array.from(root.querySelectorAll(FOCUSABLE)).filter((node) => !node.hasAttribute("hidden")) : [];
-function Dialog({
+var focusables = (root) => Array.from(root.querySelectorAll(FOCUSABLE)).filter((node) => !node.hasAttribute("hidden"));
+function useModalBehavior({
   open,
-  onClose,
-  title,
-  description,
-  children,
-  footer,
-  size = "md",
-  dismissible = true,
-  showClose = true,
-  className
+  dismissible,
+  onClose
 }) {
   const id = (0, import_react28.useId)();
   const panelRef = (0, import_react28.useRef)(null);
@@ -3684,18 +3688,16 @@ function Dialog({
     return () => {
       stack.splice(stack.indexOf(id), 1);
       unlockScroll();
-      if (previous && document.contains(previous)) previous.focus();
+      previous == null ? void 0 : previous.focus();
     };
   }, [open, id]);
-  if (!open) return null;
-  const handleKeyDown = (event) => {
+  const onKeyDown = (event) => {
     if (event.key === "Escape") {
       if (stack[stack.length - 1] !== id) return;
       event.stopPropagation();
       if (!dismissible) return;
       event.preventDefault();
       onClose("escape");
-      return;
     }
     if (event.key !== "Tab") return;
     const all = focusables(panelRef.current);
@@ -3714,19 +3716,48 @@ function Dialog({
       first.focus();
     }
   };
+  const backdropProps = {
+    onMouseDown: (event) => {
+      downOnBackdrop.current = event.target === event.currentTarget;
+    },
+    onClick: (event) => {
+      if (event.target === event.currentTarget && downOnBackdrop.current && dismissible) onClose("backdrop");
+      downOnBackdrop.current = false;
+    }
+  };
+  return { id, panelRef, onKeyDown, backdropProps };
+}
+
+// src/ui/components/Dialog.tsx
+var import_jsx_runtime32 = require("react/jsx-runtime");
+var SIZES = {
+  sm: "max-w-sm",
+  md: "max-w-lg",
+  lg: "max-w-3xl",
+  xl: "max-w-6xl",
+  full: "max-w-[calc(100vw-2rem)]"
+};
+function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  size = "md",
+  dismissible = true,
+  showClose = true,
+  className
+}) {
+  const { id, panelRef, onKeyDown, backdropProps } = useModalBehavior({ open, dismissible, onClose });
+  if (!open) return null;
   return (0, import_react_dom4.createPortal)(
     /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
       "div",
       {
         "data-testid": "dialog-backdrop",
         className: "fixed inset-0 z-[1400] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]",
-        onMouseDown: (event) => {
-          downOnBackdrop.current = event.target === event.currentTarget;
-        },
-        onClick: (event) => {
-          if (event.target === event.currentTarget && downOnBackdrop.current && dismissible) onClose("backdrop");
-          downOnBackdrop.current = false;
-        },
+        ...backdropProps,
         children: /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(
           "div",
           {
@@ -3736,7 +3767,7 @@ function Dialog({
             "aria-labelledby": `${id}-title`,
             "aria-describedby": description ? `${id}-description` : void 0,
             tabIndex: -1,
-            onKeyDown: handleKeyDown,
+            onKeyDown,
             className: cx(
               "flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-xl bg-deva-surface font-deva text-deva-ink shadow-deva-lg outline-none",
               SIZES[size],
@@ -3812,9 +3843,221 @@ function ConfirmDialog({
   );
 }
 
-// src/ui/primitives/Checkbox.tsx
-var import_react29 = require("react");
+// src/ui/components/Sheet.tsx
+var import_react_dom5 = require("react-dom");
 var import_jsx_runtime34 = require("react/jsx-runtime");
+var SIZES2 = {
+  right: { sm: "max-w-sm", md: "max-w-md", lg: "max-w-2xl" },
+  left: { sm: "max-w-sm", md: "max-w-md", lg: "max-w-2xl" },
+  bottom: { sm: "max-h-[40vh]", md: "max-h-[60vh]", lg: "max-h-[85vh]" }
+};
+var SIDES = {
+  right: "ml-auto h-full w-full rounded-l-xl starting:translate-x-full",
+  left: "mr-auto h-full w-full rounded-r-xl starting:-translate-x-full",
+  bottom: "mt-auto w-full rounded-t-xl starting:translate-y-full"
+};
+function Sheet({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  side = "right",
+  size = "md",
+  dismissible = true,
+  className
+}) {
+  const { id, panelRef, onKeyDown, backdropProps } = useModalBehavior({ open, dismissible, onClose });
+  if (!open) return null;
+  return (0, import_react_dom5.createPortal)(
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+      "div",
+      {
+        "data-testid": "sheet-backdrop",
+        className: cx("fixed inset-0 z-[1400] flex bg-black/40", side === "bottom" && "flex-col"),
+        ...backdropProps,
+        children: /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(
+          "div",
+          {
+            ref: panelRef,
+            role: "dialog",
+            "aria-modal": "true",
+            "aria-labelledby": `${id}-title`,
+            "aria-describedby": description ? `${id}-description` : void 0,
+            "data-side": side,
+            tabIndex: -1,
+            onKeyDown,
+            className: cx(
+              "flex flex-col bg-deva-surface font-deva text-deva-ink shadow-deva-lg outline-none transition duration-200 motion-reduce:transition-none",
+              SIDES[side],
+              SIZES2[side][size],
+              className
+            ),
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("header", { className: "flex items-start justify-between gap-4 px-6 pt-5 pb-3", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("h2", { id: `${id}-title`, className: "text-lg font-semibold tracking-[-0.01em]", children: title }),
+                  description && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { id: `${id}-description`, className: "mt-1 text-sm text-deva-ink-soft", children: description })
+                ] }),
+                dismissible && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    "data-dialog-close": true,
+                    "aria-label": "Cerrar",
+                    onClick: () => onClose("close"),
+                    className: "-mt-1 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink focus-visible:outline-2 focus-visible:outline-deva-action",
+                    children: /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(CloseIcon, { className: "size-5" })
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("div", { "data-testid": "sheet-body", className: "flex-1 overflow-y-auto px-6 py-2 text-sm", children }),
+              footer && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("footer", { className: "flex flex-wrap justify-end gap-2 border-t border-deva-line bg-deva-bg px-6 py-3", children: footer })
+            ]
+          }
+        )
+      }
+    ),
+    document.body
+  );
+}
+
+// src/ui/components/Toast.tsx
+var import_react29 = require("react");
+var import_react_dom6 = require("react-dom");
+var import_jsx_runtime35 = require("react/jsx-runtime");
+var ToastContext = (0, import_react29.createContext)(null);
+var TONES = {
+  info: "bg-deva-chip-bg text-deva-chip-ink",
+  success: "bg-deva-ok-bg text-deva-ok",
+  warn: "bg-deva-warn-bg text-deva-warn",
+  danger: "bg-deva-danger-bg text-deva-danger"
+};
+var PLACEMENTS = {
+  "top-right": "top-4 right-4 flex-col-reverse items-end",
+  "top-left": "top-4 left-4 flex-col-reverse items-start",
+  "top-center": "top-4 left-1/2 -translate-x-1/2 flex-col-reverse items-center",
+  "bottom-right": "bottom-4 right-4 flex-col items-end",
+  "bottom-left": "bottom-4 left-4 flex-col items-start",
+  "bottom-center": "bottom-4 left-1/2 -translate-x-1/2 flex-col items-center"
+};
+var DEFAULT_DURATION = 5e3;
+function ToastItem({ entry, onDismiss }) {
+  var _a;
+  const { id, version, tone = "info", title, message, action } = entry;
+  const duration = (_a = entry.duration) != null ? _a : DEFAULT_DURATION;
+  const [hover, setHover] = (0, import_react29.useState)(false);
+  const [focus, setFocus] = (0, import_react29.useState)(false);
+  const paused = hover || focus;
+  const remaining = (0, import_react29.useRef)(duration);
+  const seenVersion = (0, import_react29.useRef)(-1);
+  (0, import_react29.useEffect)(() => {
+    if (seenVersion.current !== version) {
+      seenVersion.current = version;
+      remaining.current = duration;
+    }
+    if (paused || !Number.isFinite(duration) || duration <= 0) return void 0;
+    const startedAt = Date.now();
+    const timer = setTimeout(() => onDismiss(id), remaining.current);
+    return () => {
+      clearTimeout(timer);
+      remaining.current -= Date.now() - startedAt;
+    };
+  }, [paused, version, duration, id, onDismiss]);
+  return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(
+    "div",
+    {
+      role: tone === "danger" ? "alert" : "status",
+      "aria-live": tone === "danger" ? "assertive" : "polite",
+      "data-tone": tone,
+      onMouseEnter: () => setHover(true),
+      onMouseLeave: () => setHover(false),
+      onFocus: () => setFocus(true),
+      onBlur: (event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocus(false);
+      },
+      className: cx(
+        "pointer-events-auto flex w-80 max-w-[calc(100vw-2rem)] items-start gap-3 rounded-deva border border-deva-line px-4 py-3 font-deva text-sm shadow-deva-md transition duration-200 starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none",
+        TONES[tone]
+      ),
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("div", { className: "min-w-0 flex-1", children: [
+          title && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("p", { "data-toast-title": true, className: "font-semibold", children: title }),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("div", { children: message }),
+          action && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                action.onClick();
+                onDismiss(id);
+              },
+              className: "mt-2 rounded-deva px-1 font-semibold underline underline-offset-2 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-deva-action",
+              children: action.label
+            }
+          )
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+          "button",
+          {
+            type: "button",
+            "aria-label": "Cerrar aviso",
+            onClick: () => onDismiss(id),
+            className: "-mt-1 -mr-2 flex size-7 shrink-0 items-center justify-center rounded-full opacity-70 hover:bg-black/10 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-deva-action",
+            children: /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(CloseIcon, { className: "size-4" })
+          }
+        )
+      ]
+    }
+  );
+}
+function ToastProvider({ children, placement = "bottom-right", limit = 4 }) {
+  const [entries, setEntries] = (0, import_react29.useState)([]);
+  const counter = (0, import_react29.useRef)(0);
+  const limitRef = (0, import_react29.useRef)(limit);
+  limitRef.current = limit;
+  const dismiss = (0, import_react29.useCallback)((id) => {
+    setEntries((current) => id === void 0 ? [] : current.filter((entry) => entry.id !== id));
+  }, []);
+  const toast = (0, import_react29.useCallback)((options) => {
+    var _a;
+    counter.current += 1;
+    const id = (_a = options.id) != null ? _a : `toast-${counter.current}`;
+    setEntries((current) => {
+      const existing = current.find((entry) => entry.id === id);
+      if (existing) {
+        return current.map((entry) => entry === existing ? { ...options, id, version: entry.version + 1 } : entry);
+      }
+      return [...current, { ...options, id, version: 0 }].slice(-limitRef.current);
+    });
+    return id;
+  }, []);
+  const api = (0, import_react29.useMemo)(() => ({ toast, dismiss }), [toast, dismiss]);
+  const region = /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+    "div",
+    {
+      role: "region",
+      "aria-label": "Avisos",
+      "data-placement": placement,
+      className: cx("pointer-events-none fixed z-[1600] flex gap-2", PLACEMENTS[placement]),
+      children: entries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(ToastItem, { entry, onDismiss: dismiss }, entry.id))
+    }
+  );
+  return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(ToastContext.Provider, { value: api, children: [
+    children,
+    (0, import_react_dom6.createPortal)(region, document.body)
+  ] });
+}
+function useToast() {
+  const api = (0, import_react29.useContext)(ToastContext);
+  if (!api) throw new Error("useToast debe usarse dentro de un <ToastProvider>");
+  return api;
+}
+
+// src/ui/primitives/Checkbox.tsx
+var import_react30 = require("react");
+var import_jsx_runtime36 = require("react/jsx-runtime");
 function Checkbox({
   checked,
   onChange,
@@ -3828,16 +4071,16 @@ function Checkbox({
   id,
   className
 }) {
-  const autoId = (0, import_react29.useId)();
+  const autoId = (0, import_react30.useId)();
   const inputId = id != null ? id : autoId;
   const helperId = `${inputId}-helper`;
-  const ref = (0, import_react29.useRef)(null);
-  (0, import_react29.useEffect)(() => {
+  const ref = (0, import_react30.useRef)(null);
+  (0, import_react30.useEffect)(() => {
     if (ref.current) ref.current.indeterminate = indeterminate;
   }, [indeterminate, checked]);
   const filled = checked || indeterminate;
-  return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)(
       "label",
       {
         className: cx(
@@ -3845,8 +4088,8 @@ function Checkbox({
           disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
         ),
         children: [
-          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { className: "relative inline-flex shrink-0", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { className: "relative inline-flex shrink-0", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
               "input",
               {
                 ref,
@@ -3864,7 +4107,7 @@ function Checkbox({
                 className: "peer sr-only"
               }
             ),
-            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+            /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
               "span",
               {
                 "aria-hidden": true,
@@ -3873,7 +4116,7 @@ function Checkbox({
                   filled ? "border-deva-action bg-deva-action text-deva-on-action" : "border-deva-ink-soft/60 bg-deva-surface",
                   error && !filled && "border-deva-danger"
                 ),
-                children: filled && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+                children: filled && /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
                   "svg",
                   {
                     viewBox: "0 0 24 24",
@@ -3883,23 +4126,23 @@ function Checkbox({
                     strokeWidth: "3",
                     strokeLinecap: "round",
                     strokeLinejoin: "round",
-                    children: indeterminate ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("path", { d: "M6 12h12" }) : /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("path", { d: "M5 12.5l4.5 4.5L19 7.5" })
+                    children: indeterminate ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("path", { d: "M6 12h12" }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("path", { d: "M5 12.5l4.5 4.5L19 7.5" })
                   }
                 )
               }
             )
           ] }),
-          label && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: "text-sm text-deva-ink", children: label })
+          label && /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", { className: "text-sm text-deva-ink", children: label })
         ]
       }
     ),
-    helperText && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { id: helperId, className: cx("mt-1 ml-7 text-xs", error ? "text-deva-danger" : "text-deva-ink-soft"), children: helperText })
+    helperText && /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("p", { id: helperId, className: cx("mt-1 ml-7 text-xs", error ? "text-deva-danger" : "text-deva-ink-soft"), children: helperText })
   ] });
 }
 
 // src/ui/primitives/Switch.tsx
-var import_react30 = require("react");
-var import_jsx_runtime35 = require("react/jsx-runtime");
+var import_react31 = require("react");
+var import_jsx_runtime37 = require("react/jsx-runtime");
 function Switch({
   checked,
   onChange,
@@ -3911,10 +4154,10 @@ function Switch({
   id,
   className
 }) {
-  const autoId = (0, import_react30.useId)();
+  const autoId = (0, import_react31.useId)();
   const inputId = id != null ? id : autoId;
   const descriptionId = `${inputId}-description`;
-  return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)(
     "label",
     {
       className: cx(
@@ -3923,8 +4166,8 @@ function Switch({
         className
       ),
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("span", { className: "relative mt-0.5 inline-flex shrink-0", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "relative mt-0.5 inline-flex shrink-0", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
             "input",
             {
               id: inputId,
@@ -3941,7 +4184,7 @@ function Switch({
               className: "peer sr-only"
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
             "span",
             {
               "data-switch-track": true,
@@ -3952,7 +4195,7 @@ function Switch({
               )
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime37.jsx)(
             "span",
             {
               "aria-hidden": true,
@@ -3963,9 +4206,9 @@ function Switch({
             }
           )
         ] }),
-        (label || description) && /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("span", { className: "text-sm", children: [
-          label && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { className: "block font-medium text-deva-ink", children: label }),
-          description && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { id: descriptionId, className: "block text-deva-ink-soft", children: description })
+        (label || description) && /* @__PURE__ */ (0, import_jsx_runtime37.jsxs)("span", { className: "text-sm", children: [
+          label && /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { className: "block font-medium text-deva-ink", children: label }),
+          description && /* @__PURE__ */ (0, import_jsx_runtime37.jsx)("span", { id: descriptionId, className: "block text-deva-ink-soft", children: description })
         ] })
       ]
     }
@@ -3973,8 +4216,8 @@ function Switch({
 }
 
 // src/ui/primitives/Textarea.tsx
-var import_react31 = require("react");
-var import_jsx_runtime36 = require("react/jsx-runtime");
+var import_react32 = require("react");
+var import_jsx_runtime38 = require("react/jsx-runtime");
 var LINE_HEIGHT = 24;
 var PADDING = 32;
 function Textarea({
@@ -3993,10 +4236,10 @@ function Textarea({
   id,
   ...props
 }) {
-  const autoId = (0, import_react31.useId)();
+  const autoId = (0, import_react32.useId)();
   const inputId = id != null ? id : autoId;
   const helperId = `${inputId}-helper`;
-  const ref = (0, import_react31.useRef)(null);
+  const ref = (0, import_react32.useRef)(null);
   const resize = () => {
     const area = ref.current;
     if (!area || !autoGrow) return;
@@ -4005,11 +4248,11 @@ function Textarea({
     area.style.height = `${Math.min(area.scrollHeight, max)}px`;
     area.style.overflowY = area.scrollHeight > max ? "auto" : "hidden";
   };
-  (0, import_react31.useLayoutEffect)(resize, [value, autoGrow, maxRows]);
+  (0, import_react32.useLayoutEffect)(resize, [value, autoGrow, maxRows]);
   const atLimit = maxLength !== void 0 && value.length >= maxLength;
-  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: wrapperClassName, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "relative", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: wrapperClassName, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "relative", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
         "textarea",
         {
           ref,
@@ -4033,7 +4276,7 @@ function Textarea({
           ...props
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime38.jsx)(
         "label",
         {
           htmlFor: inputId,
@@ -4042,9 +4285,9 @@ function Textarea({
         }
       )
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "mt-1 flex justify-between gap-3 px-3.5 text-xs", children: [
-      helperText ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("p", { id: helperId, className: error ? "text-deva-danger" : "text-deva-ink-soft", children: helperText }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", {}),
-      showCount && maxLength !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { className: cx("tabular-nums", atLimit ? "text-deva-warn" : "text-deva-ink-soft"), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "mt-1 flex justify-between gap-3 px-3.5 text-xs", children: [
+      helperText ? /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("p", { id: helperId, className: error ? "text-deva-danger" : "text-deva-ink-soft", children: helperText }) : /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", {}),
+      showCount && maxLength !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("span", { className: cx("tabular-nums", atLimit ? "text-deva-warn" : "text-deva-ink-soft"), children: [
         value.length,
         " / ",
         maxLength
@@ -4052,14 +4295,990 @@ function Textarea({
     ] })
   ] });
 }
+
+// src/ui/primitives/Badge.tsx
+var import_jsx_runtime39 = require("react/jsx-runtime");
+var TONES2 = {
+  neutral: {
+    soft: "bg-deva-surface-2 text-deva-ink-soft",
+    solid: "bg-deva-ink-soft text-deva-surface",
+    outline: "border-deva-line text-deva-ink-soft",
+    dot: "bg-deva-ink-soft"
+  },
+  info: {
+    soft: "bg-deva-chip-bg text-deva-chip-ink",
+    solid: "bg-deva-action text-deva-on-action",
+    outline: "border-deva-action text-deva-chip-ink",
+    dot: "bg-deva-action"
+  },
+  success: {
+    soft: "bg-deva-ok-bg text-deva-ok",
+    solid: "bg-deva-ok text-deva-surface",
+    outline: "border-deva-ok text-deva-ok",
+    dot: "bg-deva-ok"
+  },
+  warn: {
+    soft: "bg-deva-warn-bg text-deva-warn",
+    solid: "bg-deva-warn text-deva-surface",
+    outline: "border-deva-warn text-deva-warn",
+    dot: "bg-deva-warn"
+  },
+  danger: {
+    soft: "bg-deva-danger-bg text-deva-danger",
+    solid: "bg-deva-danger text-deva-surface",
+    outline: "border-deva-danger text-deva-danger",
+    dot: "bg-deva-danger"
+  }
+};
+var SIZES3 = {
+  sm: "gap-1 px-2 py-0.5 text-xs",
+  md: "gap-1.5 px-2.5 py-1 text-sm"
+};
+function Badge({
+  children,
+  tone = "neutral",
+  size = "md",
+  variant = "soft",
+  icon,
+  dot = false,
+  onRemove,
+  removeLabel = "Quitar",
+  className,
+  ...rest
+}) {
+  const palette = TONES2[tone];
+  return /* @__PURE__ */ (0, import_jsx_runtime39.jsxs)(
+    "span",
+    {
+      ...rest,
+      "data-tone": tone,
+      "data-variant": variant,
+      "data-size": size,
+      className: cx(
+        "inline-flex items-center rounded-full border border-transparent font-medium whitespace-nowrap",
+        variant === "outline" ? `bg-transparent ${palette.outline}` : palette[variant],
+        SIZES3[size],
+        className
+      ),
+      children: [
+        dot && /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { "data-badge-dot": true, "aria-hidden": "true", className: cx("size-1.5 shrink-0 rounded-full", palette.dot) }),
+        icon && /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("span", { "aria-hidden": "true", className: "inline-flex shrink-0 [&>svg]:size-4", children: icon }),
+        children,
+        onRemove && /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
+          "button",
+          {
+            type: "button",
+            "aria-label": removeLabel,
+            onClick: (event) => {
+              event.stopPropagation();
+              onRemove();
+            },
+            className: "-mr-1 inline-flex size-4 shrink-0 items-center justify-center rounded-full opacity-70 hover:bg-black/10 hover:opacity-100 focus-visible:outline-2 focus-visible:outline-deva-action",
+            children: /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(CloseIcon, { className: "size-3" })
+          }
+        )
+      ]
+    }
+  );
+}
+
+// src/ui/primitives/Card.tsx
+var import_jsx_runtime40 = require("react/jsx-runtime");
+var PADDINGS = { none: "p-0", sm: "p-3", md: "p-5" };
+function Card({
+  as = "div",
+  padding = "md",
+  onClick,
+  interactive,
+  className,
+  onKeyDown,
+  children,
+  ...rest
+}) {
+  const Tag = as;
+  const isInteractive = interactive != null ? interactive : Boolean(onClick);
+  const handleKeyDown = (event) => {
+    onKeyDown == null ? void 0 : onKeyDown(event);
+    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onClick == null ? void 0 : onClick();
+    }
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
+    Tag,
+    {
+      ...rest,
+      role: isInteractive ? "button" : rest.role,
+      tabIndex: isInteractive ? 0 : rest.tabIndex,
+      onClick: isInteractive ? onClick : void 0,
+      onKeyDown: isInteractive ? handleKeyDown : onKeyDown,
+      className: cx(
+        "rounded-deva border border-deva-line bg-deva-surface font-deva text-deva-ink shadow-deva-sm",
+        PADDINGS[padding],
+        isInteractive && "cursor-pointer transition-shadow hover:shadow-deva-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deva-action",
+        className
+      ),
+      children
+    }
+  );
+}
+function CardHeader({ title, description, action, headingLevel = 3, className, ...rest }) {
+  const Heading = `h${headingLevel}`;
+  return /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { ...rest, className: cx("flex items-start justify-between gap-3 px-5 pt-5 pb-2", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime40.jsxs)("div", { className: "min-w-0", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(Heading, { className: "text-base font-semibold tracking-[-0.01em] text-deva-ink", children: title }),
+      description && /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("p", { className: "mt-0.5 text-sm text-deva-ink-soft", children: description })
+    ] }),
+    action && /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { className: "shrink-0", children: action })
+  ] });
+}
+function CardContent({ className, ...rest }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)("div", { ...rest, className: cx("px-5 py-3 text-sm", className) });
+}
+function CardFooter({ className, ...rest }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime40.jsx)(
+    "div",
+    {
+      ...rest,
+      className: cx("flex flex-wrap items-center justify-end gap-2 border-t border-deva-line px-5 py-3", className)
+    }
+  );
+}
+
+// src/ui/primitives/Skeleton.tsx
+var import_jsx_runtime41 = require("react/jsx-runtime");
+var VARIANTS = {
+  text: "block h-4 w-full rounded-deva",
+  rect: "block rounded-deva",
+  circle: "block rounded-full"
+};
+function Skeleton({ variant = "text", width, height, className, style, ...rest }) {
+  const size = { ...style };
+  if (width !== void 0) size.width = width;
+  if (height !== void 0) size.height = height;
+  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(
+    "span",
+    {
+      ...rest,
+      "aria-hidden": "true",
+      "data-variant": variant,
+      style: size,
+      className: cx("animate-pulse bg-deva-line motion-reduce:animate-none", VARIANTS[variant], className)
+    }
+  );
+}
+function SkeletonText({ lines = 3, className, ...rest }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("div", { ...rest, className: cx("space-y-2", className), children: Array.from({ length: lines }, (_, index) => /* @__PURE__ */ (0, import_jsx_runtime41.jsx)(Skeleton, { className: lines > 1 && index === lines - 1 ? "w-3/5" : void 0 }, index)) });
+}
+function SkeletonGroup({ label = "Cargando\u2026", children, ...rest }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime41.jsxs)("div", { ...rest, role: "status", "aria-busy": "true", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime41.jsx)("span", { className: "sr-only", children: label }),
+    children
+  ] });
+}
+
+// src/ui/components/EmptyState.tsx
+var import_jsx_runtime42 = require("react/jsx-runtime");
+var SIZES4 = {
+  sm: { box: "gap-1.5 py-6", title: "text-sm", text: "text-xs", icon: "[&>svg]:size-8" },
+  md: { box: "gap-2 py-12", title: "text-base", text: "text-sm", icon: "[&>svg]:size-12" }
+};
+function EmptyState({
+  title,
+  description,
+  icon,
+  action,
+  size = "md",
+  headingLevel = 3,
+  className,
+  ...rest
+}) {
+  const Heading = `h${headingLevel}`;
+  const s = SIZES4[size];
+  return /* @__PURE__ */ (0, import_jsx_runtime42.jsxs)(
+    "div",
+    {
+      ...rest,
+      "data-size": size,
+      className: cx("flex flex-col items-center px-4 text-center font-deva text-deva-ink", s.box, className),
+      children: [
+        icon && /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("span", { "aria-hidden": "true", className: cx("mb-1 inline-flex text-deva-ink-soft", s.icon), children: icon }),
+        /* @__PURE__ */ (0, import_jsx_runtime42.jsx)(Heading, { className: cx("font-semibold tracking-[-0.01em]", s.title), children: title }),
+        description && /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("p", { className: cx("max-w-sm text-deva-ink-soft", s.text), children: description }),
+        action && /* @__PURE__ */ (0, import_jsx_runtime42.jsx)("div", { className: "mt-2", children: action })
+      ]
+    }
+  );
+}
+
+// src/ui/components/Select.tsx
+var import_react35 = require("react");
+var import_react_dom7 = require("react-dom");
+
+// src/ui/primitives/listNav.ts
+var import_react33 = require("react");
+function nextEnabled(disabled, from, step, wrap = true) {
+  const count = disabled.length;
+  if (count === 0) return -1;
+  let index = from === -1 ? step === 1 ? -1 : count : from;
+  for (let tried = 0; tried < count; tried += 1) {
+    index += step;
+    if (index < 0 || index >= count) {
+      if (!wrap) return -1;
+      index = (index + count) % count;
+    }
+    if (!disabled[index]) return index;
+  }
+  return from >= 0 && !disabled[from] ? from : -1;
+}
+var firstEnabled = (disabled) => disabled.findIndex((isDisabled) => !isDisabled);
+function lastEnabled(disabled) {
+  for (let index = disabled.length - 1; index >= 0; index -= 1) if (!disabled[index]) return index;
+  return -1;
+}
+function moveBy(disabled, from, step) {
+  const count = disabled.length;
+  if (count === 0) return -1;
+  if (from === -1) return step > 0 ? firstEnabled(disabled) : lastEnabled(disabled);
+  const target = Math.min(count - 1, Math.max(0, from + step));
+  const direction = step > 0 ? 1 : -1;
+  for (let index = target; index >= 0 && index < count; index += direction) if (!disabled[index]) return index;
+  for (let index = target; index >= 0 && index < count; index -= direction) if (!disabled[index]) return index;
+  return -1;
+}
+var fold = (text) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+function matchTypeahead(labels, disabled, from, query) {
+  const text = fold(query);
+  const count = labels.length;
+  if (text === "" || count === 0) return -1;
+  const repeated = text.length > 0 && text.split("").every((letter) => letter === text[0]);
+  const needle = repeated ? text[0] : text;
+  const start = repeated ? from + 1 : Math.max(from, 0);
+  for (let step = 0; step < count; step += 1) {
+    const index = ((start + step) % count + count) % count;
+    if (!disabled[index] && fold(labels[index]).startsWith(needle)) return index;
+  }
+  return -1;
+}
+function useTypeahead(timeout = 500) {
+  const buffer = (0, import_react33.useRef)("");
+  const timer = (0, import_react33.useRef)(void 0);
+  (0, import_react33.useEffect)(() => () => clearTimeout(timer.current), []);
+  const type = (0, import_react33.useCallback)(
+    (letter) => {
+      buffer.current += letter;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => {
+        buffer.current = "";
+      }, timeout);
+      return buffer.current;
+    },
+    [timeout]
+  );
+  const active = (0, import_react33.useCallback)(() => buffer.current !== "", []);
+  return { type, active };
+}
+var isTypeaheadKey = (event) => event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+
+// src/ui/primitives/popup.ts
+var import_react34 = require("react");
+function popupStyle(rect, { align = "start", minWidth } = {}) {
+  if (!rect) return { position: "fixed", visibility: "hidden" };
+  const below = window.innerHeight - rect.bottom;
+  const above = rect.top;
+  const placeBelow = below >= 200 || below >= above;
+  return {
+    position: "fixed",
+    minWidth,
+    maxWidth: "90vw",
+    maxHeight: Math.max(120, Math.min(window.innerHeight * 0.4, (placeBelow ? below : above) - 12)),
+    ...align === "end" ? { right: window.innerWidth - rect.right } : { left: rect.left },
+    ...placeBelow ? { top: rect.bottom + 4 } : { bottom: window.innerHeight - rect.top + 4 }
+  };
+}
+function useClickOutside(active, refs, onOutside) {
+  const latest = (0, import_react34.useRef)({ refs, onOutside });
+  latest.current = { refs, onOutside };
+  (0, import_react34.useEffect)(() => {
+    if (!active) return void 0;
+    const handle = (event) => {
+      const target = event.target;
+      if (latest.current.refs.some((ref) => {
+        var _a;
+        return (_a = ref.current) == null ? void 0 : _a.contains(target);
+      })) return;
+      latest.current.onOutside();
+    };
+    document.addEventListener("mousedown", handle);
+    return () => document.removeEventListener("mousedown", handle);
+  }, [active]);
+}
+
+// src/ui/components/Select.tsx
+var import_jsx_runtime43 = require("react/jsx-runtime");
+function Select({
+  label,
+  options,
+  value,
+  onChange,
+  placeholder,
+  emptyOption,
+  error = false,
+  helperText,
+  disabled = false,
+  name,
+  id,
+  compact = false,
+  className
+}) {
+  const autoId = (0, import_react35.useId)();
+  const baseId = id != null ? id : autoId;
+  const labelId = `${baseId}-label`;
+  const valueId = `${baseId}-value`;
+  const listId = `${baseId}-listbox`;
+  const helperId = `${baseId}-helper`;
+  const optionId = (index) => `${baseId}-option-${index}`;
+  const buttonRef = (0, import_react35.useRef)(null);
+  const anchorRef = (0, import_react35.useRef)(null);
+  const popupRef = (0, import_react35.useRef)(null);
+  const [openState, setOpen] = (0, import_react35.useState)(false);
+  const [focused, setFocused] = (0, import_react35.useState)(false);
+  const [highlighted, setHighlighted] = (0, import_react35.useState)(-1);
+  const typeahead = useTypeahead();
+  const open = openState && !disabled;
+  const entries = emptyOption === void 0 ? [...options] : [{ value: "", label: emptyOption }, ...options];
+  const labels = entries.map((entry) => entry.label);
+  const disabledFlags = entries.map((entry) => Boolean(entry.disabled));
+  const selectedIndex = entries.findIndex((entry) => entry.value === value);
+  const displayText = selectedIndex >= 0 ? entries[selectedIndex].label : "";
+  const floated = displayText !== "" || open || focused;
+  const showPlaceholder = displayText === "" && Boolean(placeholder) && (compact || floated);
+  const rect = useAnchorRect(open, anchorRef);
+  (0, import_react35.useEffect)(() => {
+    var _a, _b;
+    if (!open || highlighted < 0) return;
+    (_b = (_a = document.getElementById(optionId(highlighted))) == null ? void 0 : _a.scrollIntoView) == null ? void 0 : _b.call(_a, { block: "nearest" });
+  }, [open, highlighted]);
+  const close = () => setOpen(false);
+  const openList = (start) => {
+    setOpen(true);
+    setHighlighted(
+      start !== void 0 && start >= 0 ? start : selectedIndex >= 0 && !disabledFlags[selectedIndex] ? selectedIndex : firstEnabled(disabledFlags)
+    );
+  };
+  useClickOutside(open, [anchorRef, popupRef], close);
+  const choose = (index) => {
+    const entry = entries[index];
+    if (!entry || entry.disabled) return;
+    close();
+    if (entry.value !== value) onChange(entry.value);
+  };
+  const search = (letter, from) => matchTypeahead(labels, disabledFlags, from, typeahead.type(letter));
+  const handleKeyDown = (event) => {
+    if (disabled) return;
+    const { key } = event;
+    if (!open) {
+      if (key === "Enter" || key === " " || key === "ArrowDown" || key === "ArrowUp") {
+        event.preventDefault();
+        openList();
+      } else if (isTypeaheadKey(event) && key !== " ") {
+        event.preventDefault();
+        openList(search(key, selectedIndex));
+      }
+      return;
+    }
+    switch (key) {
+      case "ArrowDown":
+        event.preventDefault();
+        setHighlighted(nextEnabled(disabledFlags, highlighted, 1));
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        setHighlighted(nextEnabled(disabledFlags, highlighted, -1));
+        break;
+      case "Home":
+        event.preventDefault();
+        setHighlighted(firstEnabled(disabledFlags));
+        break;
+      case "End":
+        event.preventDefault();
+        setHighlighted(lastEnabled(disabledFlags));
+        break;
+      case "PageDown":
+        event.preventDefault();
+        setHighlighted(moveBy(disabledFlags, highlighted, 10));
+        break;
+      case "PageUp":
+        event.preventDefault();
+        setHighlighted(moveBy(disabledFlags, highlighted, -10));
+        break;
+      case "Enter":
+        event.preventDefault();
+        choose(highlighted);
+        break;
+      case "Escape":
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+        break;
+      case "Tab":
+        close();
+        break;
+      default:
+        if (key === " " && !typeahead.active()) {
+          event.preventDefault();
+          choose(highlighted);
+        } else if (isTypeaheadKey(event)) {
+          event.preventDefault();
+          const match = search(key, highlighted);
+          if (match >= 0) setHighlighted(match);
+        }
+    }
+  };
+  const labelClasses = compact ? "sr-only" : cx(
+    "pointer-events-none absolute -translate-y-1/2 bg-deva-surface px-1 text-deva-ink-soft transition-all duration-150",
+    floated ? "top-0 left-3 text-xs" : "top-1/2 left-3.5 text-base",
+    (focused || open) && !error && "text-deva-action",
+    error && "text-deva-danger"
+  );
+  return /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { className: cx("w-full", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)("div", { ref: anchorRef, className: "relative", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsxs)(
+        "button",
+        {
+          ref: buttonRef,
+          id: baseId,
+          type: "button",
+          role: "combobox",
+          "aria-haspopup": "listbox",
+          "aria-expanded": open,
+          "aria-controls": open ? listId : void 0,
+          "aria-activedescendant": open && highlighted >= 0 ? optionId(highlighted) : void 0,
+          "aria-labelledby": `${labelId} ${valueId}`,
+          "aria-invalid": error || void 0,
+          "aria-describedby": helperText ? helperId : void 0,
+          disabled,
+          onClick: () => {
+            var _a;
+            (_a = buttonRef.current) == null ? void 0 : _a.focus();
+            if (open) close();
+            else openList();
+          },
+          onKeyDown: handleKeyDown,
+          onKeyUp: (event) => {
+            if (event.key === " ") event.preventDefault();
+          },
+          onFocus: () => setFocused(true),
+          onBlur: () => {
+            setFocused(false);
+            close();
+          },
+          className: cx(
+            "flex w-full items-center justify-between gap-2 rounded-deva border bg-deva-surface pr-3 pl-3.5 text-left text-deva-ink transition-[border-color,box-shadow] duration-150 focus:outline-none disabled:opacity-60",
+            compact ? "h-10 text-sm" : "h-14 text-base",
+            error ? "border-deva-danger focus:shadow-[inset_0_0_0_1px_var(--deva-danger)]" : cx(
+              "hover:border-deva-ink-soft focus:border-deva-action focus:shadow-[inset_0_0_0_1px_var(--deva-action)]",
+              open ? "border-deva-action" : "border-deva-ink-soft/50"
+            )
+          ),
+          children: [
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { id: valueId, className: cx("block truncate", showPlaceholder && "text-deva-ink-soft"), children: displayText || (showPlaceholder ? placeholder : "") }),
+            /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+              ChevronDownIcon,
+              {
+                className: cx("size-4 shrink-0 text-deva-ink-soft transition-transform duration-150", open && "rotate-180")
+              }
+            )
+          ]
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("span", { id: labelId, className: labelClasses, children: label }),
+      name && /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("input", { type: "hidden", name, value })
+    ] }),
+    helperText && /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("p", { id: helperId, className: cx("mt-1 ml-3.5 text-xs", error ? "text-deva-danger" : "text-deva-ink-soft"), children: helperText }),
+    open && (0, import_react_dom7.createPortal)(
+      /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+        "div",
+        {
+          ref: popupRef,
+          style: popupStyle(rect, { minWidth: rect == null ? void 0 : rect.width }),
+          className: "z-[1500] overflow-auto rounded-[10px] border border-deva-line bg-deva-surface py-1 font-deva text-deva-ink shadow-deva-md",
+          onMouseDown: (event) => event.preventDefault(),
+          children: /* @__PURE__ */ (0, import_jsx_runtime43.jsx)("ul", { id: listId, role: "listbox", "aria-labelledby": labelId, children: entries.map((entry, index) => {
+            const isSelected = index === selectedIndex;
+            return /* @__PURE__ */ (0, import_jsx_runtime43.jsx)(
+              "li",
+              {
+                id: optionId(index),
+                role: "option",
+                "aria-selected": isSelected,
+                "aria-disabled": entry.disabled || void 0,
+                onMouseMove: () => {
+                  if (!entry.disabled) setHighlighted(index);
+                },
+                onClick: () => choose(index),
+                className: cx(
+                  "px-4 py-2 text-sm",
+                  entry.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+                  index === highlighted && "bg-deva-surface-2",
+                  isSelected && "font-semibold text-deva-action"
+                ),
+                children: entry.label
+              },
+              `${entry.value}-${index}`
+            );
+          }) })
+        }
+      ),
+      document.body
+    )
+  ] });
+}
+
+// src/ui/components/Tabs.tsx
+var import_react36 = require("react");
+var import_jsx_runtime44 = require("react/jsx-runtime");
+var TabsContext = (0, import_react36.createContext)(null);
+function TabPanel({ value, children, className }) {
+  const context = (0, import_react36.useContext)(TabsContext);
+  if (!context) throw new Error("<TabPanel> tiene que estar dentro de <Tabs>.");
+  if (value !== context.value || !context.known(value)) return null;
+  return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+    "div",
+    {
+      role: "tabpanel",
+      id: context.panelId(value),
+      "aria-labelledby": context.tabId(value),
+      tabIndex: 0,
+      className: cx(
+        "outline-none focus-visible:outline-2 focus-visible:outline-deva-action",
+        context.vertical ? "min-w-0 flex-1" : "mt-4",
+        className
+      ),
+      children
+    }
+  );
+}
+function Tabs({
+  label,
+  tabs,
+  value,
+  onChange,
+  activation = "auto",
+  orientation = "horizontal",
+  renderPanel,
+  children,
+  className
+}) {
+  const baseId = (0, import_react36.useId)();
+  const tabId = (id) => `${baseId}-tab-${id}`;
+  const panelId = (id) => `${baseId}-panel-${id}`;
+  const listRef = (0, import_react36.useRef)(null);
+  const [focusedId, setFocusedId] = (0, import_react36.useState)(null);
+  const vertical = orientation === "vertical";
+  const disabledFlags = tabs.map((tab) => Boolean(tab.disabled));
+  const selected = tabs.find((tab) => tab.id === value);
+  const focusedTab = tabs.find((tab) => tab.id === focusedId && !tab.disabled);
+  const stopTab = focusedTab != null ? focusedTab : selected && !selected.disabled ? selected : tabs[firstEnabled(disabledFlags)];
+  const select = (id) => {
+    if (id !== value) onChange(id);
+  };
+  const moveTo = (index) => {
+    var _a, _b;
+    const target = tabs[index];
+    if (!target) return;
+    (_b = (_a = listRef.current) == null ? void 0 : _a.querySelector(`[id="${tabId(target.id)}"]`)) == null ? void 0 : _b.focus();
+    if (activation === "auto") select(target.id);
+  };
+  const handleKeyDown = (event) => {
+    const current = tabs.findIndex((tab) => tabId(tab.id) === event.target.id);
+    const forward = vertical ? "ArrowDown" : "ArrowRight";
+    const backward = vertical ? "ArrowUp" : "ArrowLeft";
+    switch (event.key) {
+      case forward:
+        event.preventDefault();
+        moveTo(nextEnabled(disabledFlags, current, 1));
+        break;
+      case backward:
+        event.preventDefault();
+        moveTo(nextEnabled(disabledFlags, current, -1));
+        break;
+      case "Home":
+        event.preventDefault();
+        moveTo(firstEnabled(disabledFlags));
+        break;
+      case "End":
+        event.preventDefault();
+        moveTo(lastEnabled(disabledFlags));
+        break;
+      case "Enter":
+      case " ":
+        if (activation === "manual" && current >= 0 && !tabs[current].disabled) select(tabs[current].id);
+        break;
+      default:
+    }
+  };
+  const handleBlur = (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocusedId(null);
+  };
+  const context = {
+    value,
+    tabId,
+    panelId,
+    known: (id) => tabs.some((tab) => tab.id === id),
+    vertical
+  };
+  return /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(TabsContext.Provider, { value: context, children: /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)("div", { className: cx(vertical && "flex gap-4", className), children: [
+    /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      "div",
+      {
+        ref: listRef,
+        role: "tablist",
+        "aria-label": label,
+        "aria-orientation": orientation,
+        onKeyDown: handleKeyDown,
+        onBlur: handleBlur,
+        className: cx(
+          "flex",
+          vertical ? "flex-col border-r border-deva-line" : "flex-wrap border-b border-deva-line"
+        ),
+        children: tabs.map((tab) => {
+          const isSelected = tab.id === value;
+          return /* @__PURE__ */ (0, import_jsx_runtime44.jsxs)(
+            "button",
+            {
+              id: tabId(tab.id),
+              type: "button",
+              role: "tab",
+              "aria-selected": isSelected,
+              "aria-controls": panelId(tab.id),
+              tabIndex: (stopTab == null ? void 0 : stopTab.id) === tab.id ? 0 : -1,
+              disabled: tab.disabled,
+              onFocus: () => setFocusedId(tab.id),
+              onClick: () => select(tab.id),
+              className: cx(
+                "inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-deva-action disabled:cursor-not-allowed disabled:opacity-50",
+                vertical ? "-mr-px justify-start border-r-2" : "-mb-px border-b-2",
+                isSelected ? "border-deva-action text-deva-action" : "border-transparent text-deva-ink-soft hover:text-deva-ink"
+              ),
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime44.jsx)("span", { children: tab.label }),
+                tab.badge !== void 0 && tab.badge !== null && tab.badge !== false && /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(Badge, { size: "sm", tone: isSelected ? "info" : "neutral", children: tab.badge })
+              ]
+            },
+            tab.id
+          );
+        })
+      }
+    ),
+    selected && renderPanel && /* @__PURE__ */ (0, import_jsx_runtime44.jsx)(
+      "div",
+      {
+        role: "tabpanel",
+        id: panelId(selected.id),
+        "aria-labelledby": tabId(selected.id),
+        tabIndex: 0,
+        className: cx(
+          "outline-none focus-visible:outline-2 focus-visible:outline-deva-action",
+          vertical ? "min-w-0 flex-1" : "mt-4"
+        ),
+        children: renderPanel(selected)
+      }
+    ),
+    children
+  ] }) });
+}
+
+// src/ui/components/Menu.tsx
+var import_react37 = require("react");
+var import_react_dom8 = require("react-dom");
+var import_jsx_runtime45 = require("react/jsx-runtime");
+function Menu({ trigger, triggerLabel, items, align = "start", disabled = false, triggerClassName }) {
+  const baseId = (0, import_react37.useId)();
+  const triggerId = `${baseId}-trigger`;
+  const menuId = `${baseId}-menu`;
+  const triggerRef = (0, import_react37.useRef)(null);
+  const menuRef = (0, import_react37.useRef)(null);
+  const pendingFocus = (0, import_react37.useRef)("first");
+  const [openState, setOpen] = (0, import_react37.useState)(false);
+  const typeahead = useTypeahead();
+  const open = openState && !disabled;
+  const actions = items.filter((entry) => entry !== "separator");
+  const disabledFlags = actions.map((action) => Boolean(action.disabled));
+  const rect = useAnchorRect(open, triggerRef);
+  const nodes = () => {
+    var _a, _b;
+    return Array.from((_b = (_a = menuRef.current) == null ? void 0 : _a.querySelectorAll('[role="menuitem"]')) != null ? _b : []);
+  };
+  const currentIndex = () => nodes().indexOf(document.activeElement);
+  const focusItem = (index) => {
+    var _a;
+    return (_a = nodes()[index]) == null ? void 0 : _a.focus();
+  };
+  const ready = open && rect !== null;
+  (0, import_react37.useEffect)(() => {
+    var _a;
+    if (!ready) return;
+    const index = pendingFocus.current === "last" ? lastEnabled(disabledFlags) : firstEnabled(disabledFlags);
+    (_a = index >= 0 ? nodes()[index] : menuRef.current) == null ? void 0 : _a.focus();
+  }, [ready]);
+  const openAt = (which) => {
+    pendingFocus.current = which;
+    setOpen(true);
+  };
+  const closeToTrigger = () => {
+    var _a;
+    setOpen(false);
+    (_a = triggerRef.current) == null ? void 0 : _a.focus();
+  };
+  useClickOutside(open, [triggerRef, menuRef], () => setOpen(false));
+  const activate = (index) => {
+    const action = actions[index];
+    if (!action || action.disabled) return;
+    closeToTrigger();
+    action.onSelect();
+  };
+  const handleTriggerKeyDown = (event) => {
+    if (disabled) return;
+    if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown") {
+      event.preventDefault();
+      openAt("first");
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      openAt("last");
+    }
+  };
+  const handleMenuKeyDown = (event) => {
+    const current = currentIndex();
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        focusItem(nextEnabled(disabledFlags, current, 1));
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        focusItem(nextEnabled(disabledFlags, current, -1));
+        break;
+      case "Home":
+        event.preventDefault();
+        focusItem(firstEnabled(disabledFlags));
+        break;
+      case "End":
+        event.preventDefault();
+        focusItem(lastEnabled(disabledFlags));
+        break;
+      case "Enter":
+        event.preventDefault();
+        activate(current);
+        break;
+      case "Escape":
+        event.preventDefault();
+        event.stopPropagation();
+        closeToTrigger();
+        break;
+      case "Tab":
+        closeToTrigger();
+        break;
+      default:
+        if (event.key === " " && !typeahead.active()) {
+          event.preventDefault();
+          activate(current);
+        } else if (isTypeaheadKey(event)) {
+          event.preventDefault();
+          const match = matchTypeahead(
+            actions.map((action) => action.label),
+            disabledFlags,
+            current,
+            typeahead.type(event.key)
+          );
+          focusItem(match);
+        }
+    }
+  };
+  const handleMenuBlur = (event) => {
+    var _a;
+    const next = event.relatedTarget;
+    if (((_a = menuRef.current) == null ? void 0 : _a.contains(next)) || triggerRef.current === next) return;
+    setOpen(false);
+  };
+  let actionIndex = -1;
+  return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(import_jsx_runtime45.Fragment, { children: [
+    /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+      "button",
+      {
+        ref: triggerRef,
+        id: triggerId,
+        type: "button",
+        "aria-haspopup": "menu",
+        "aria-expanded": open,
+        "aria-controls": open ? menuId : void 0,
+        "aria-label": triggerLabel,
+        disabled,
+        onClick: () => {
+          if (open) setOpen(false);
+          else openAt("first");
+        },
+        onKeyDown: handleTriggerKeyDown,
+        onKeyUp: (event) => {
+          if (event.key === " ") event.preventDefault();
+        },
+        className: cx(
+          "inline-flex items-center gap-2 rounded-deva px-3 py-2 text-sm font-medium text-deva-ink transition-colors duration-150 hover:bg-deva-surface-2 focus-visible:outline-2 focus-visible:outline-deva-action disabled:cursor-not-allowed disabled:opacity-60",
+          triggerClassName
+        ),
+        children: trigger
+      }
+    ),
+    open && (0, import_react_dom8.createPortal)(
+      /* @__PURE__ */ (0, import_jsx_runtime45.jsx)(
+        "div",
+        {
+          ref: menuRef,
+          id: menuId,
+          role: "menu",
+          "aria-labelledby": triggerId,
+          tabIndex: -1,
+          style: popupStyle(rect, { align, minWidth: "11rem" }),
+          onKeyDown: handleMenuKeyDown,
+          onBlur: handleMenuBlur,
+          className: "z-[1500] overflow-auto rounded-[10px] border border-deva-line bg-deva-surface py-1 font-deva text-deva-ink shadow-deva-md outline-none",
+          children: items.map((entry, position) => {
+            if (entry === "separator") {
+              return /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("div", { role: "separator", className: "my-1 h-px bg-deva-line" }, `separator-${position}`);
+            }
+            actionIndex += 1;
+            const index = actionIndex;
+            return /* @__PURE__ */ (0, import_jsx_runtime45.jsxs)(
+              "div",
+              {
+                role: "menuitem",
+                tabIndex: -1,
+                "aria-disabled": entry.disabled || void 0,
+                onClick: () => activate(index),
+                onMouseMove: (event) => {
+                  if (!entry.disabled && document.activeElement !== event.currentTarget) event.currentTarget.focus();
+                },
+                className: cx(
+                  "flex w-full items-center gap-2 px-3 py-2 text-sm outline-none focus:bg-deva-surface-2",
+                  entry.tone === "danger" ? "text-deva-danger" : "text-deva-ink",
+                  entry.disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
+                ),
+                children: [
+                  entry.icon && /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { "aria-hidden": "true", className: "inline-flex shrink-0 [&>svg]:size-4", children: entry.icon }),
+                  /* @__PURE__ */ (0, import_jsx_runtime45.jsx)("span", { children: entry.label })
+                ]
+              },
+              entry.id
+            );
+          })
+        }
+      ),
+      document.body
+    )
+  ] });
+}
+
+// src/ui/components/Pagination.tsx
+var import_jsx_runtime46 = require("react/jsx-runtime");
+var range = (start, end) => Array.from({ length: Math.max(end - start + 1, 0) }, (_, i) => start + i);
+function pageItems(count, page, siblingCount = 1, boundaryCount = 1) {
+  const startPages = range(1, Math.min(boundaryCount, count));
+  const endPages = range(Math.max(count - boundaryCount + 1, boundaryCount + 1), count);
+  const siblingsStart = Math.max(
+    Math.min(page - siblingCount, count - boundaryCount - siblingCount * 2 - 1),
+    boundaryCount + 2
+  );
+  const siblingsEnd = Math.min(
+    Math.max(page + siblingCount, boundaryCount + siblingCount * 2 + 2),
+    endPages.length > 0 ? endPages[0] - 2 : count - 1
+  );
+  const items = [...startPages];
+  if (siblingsStart > boundaryCount + 2) items.push("start-ellipsis");
+  else if (boundaryCount + 1 < count - boundaryCount) items.push(boundaryCount + 1);
+  items.push(...range(siblingsStart, siblingsEnd));
+  if (siblingsEnd < count - boundaryCount - 1) items.push("end-ellipsis");
+  else if (count - boundaryCount > boundaryCount) items.push(count - boundaryCount);
+  items.push(...endPages);
+  return items;
+}
+var formatNumber = (value) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+var buttonBase = "inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-deva-action disabled:cursor-not-allowed disabled:opacity-40";
+function Pagination({
+  page,
+  pageCount,
+  onChange,
+  siblingCount = 1,
+  boundaryCount = 1,
+  pageSize,
+  total,
+  disabled = false,
+  className
+}) {
+  const items = pageItems(pageCount, page, siblingCount, boundaryCount);
+  const showSummary = pageSize !== void 0 && total !== void 0;
+  const from = (page - 1) * (pageSize != null ? pageSize : 0) + 1;
+  const to = Math.min(page * (pageSize != null ? pageSize : 0), total != null ? total : 0);
+  return /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("div", { className: "flex flex-wrap items-center justify-between gap-3 font-deva", children: [
+    showSummary && /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("p", { "aria-live": "polite", className: "text-sm text-deva-ink-soft", children: total === 0 ? "0 de 0" : `${formatNumber(from)}\u2013${formatNumber(to)} de ${formatNumber(total)}` }),
+    /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("nav", { "aria-label": "Paginaci\xF3n", className, children: /* @__PURE__ */ (0, import_jsx_runtime46.jsxs)("ul", { className: "flex flex-wrap items-center gap-1", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+        "button",
+        {
+          type: "button",
+          "aria-label": "P\xE1gina anterior",
+          disabled: disabled || page <= 1,
+          onClick: () => onChange(page - 1),
+          className: cx(buttonBase, "text-deva-ink hover:bg-deva-surface-2"),
+          children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(ChevronRightIcon, { className: "size-4 rotate-180" })
+        }
+      ) }),
+      items.map(
+        (item) => typeof item === "number" ? /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+          "button",
+          {
+            type: "button",
+            "aria-label": item === page ? `P\xE1gina ${item}` : `Ir a la p\xE1gina ${item}`,
+            "aria-current": item === page ? "page" : void 0,
+            disabled,
+            onClick: () => {
+              if (item !== page) onChange(item);
+            },
+            className: cx(
+              buttonBase,
+              item === page ? "bg-deva-action text-deva-on-action" : "text-deva-ink hover:bg-deva-surface-2"
+            ),
+            children: item
+          }
+        ) }, item) : /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("li", { className: "inline-flex h-9 min-w-9 items-center justify-center text-deva-ink-soft", children: "\u2026" }, item)
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime46.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(
+        "button",
+        {
+          type: "button",
+          "aria-label": "P\xE1gina siguiente",
+          disabled: disabled || page >= pageCount,
+          onClick: () => onChange(page + 1),
+          className: cx(buttonBase, "text-deva-ink hover:bg-deva-surface-2"),
+          children: /* @__PURE__ */ (0, import_jsx_runtime46.jsx)(ChevronRightIcon, { className: "size-4" })
+        }
+      ) })
+    ] }) })
+  ] });
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   Alert,
   AuthLayout,
+  Badge,
   BiochemistAutocomplete,
   BrandLockup,
   Button,
   Calendar,
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
   Cell,
   Checkbox,
   ChevronDownIcon,
@@ -4073,6 +5292,7 @@ function Textarea({
   DiagnosisAutocomplete,
   Dialog,
   DoctorAutocomplete,
+  EmptyState,
   EyeIcon,
   FileDropzone,
   FilterIcon,
@@ -4082,25 +5302,36 @@ function Textarea({
   ListPage,
   LockIcon,
   LoginForm,
+  Menu,
   MultiCombobox,
+  Pagination,
   PasswordField,
   PasswordInput,
   PatientDniAutocomplete,
   SearchField,
   SearchIcon,
   SegmentedControl,
+  Select,
+  Sheet,
+  Skeleton,
+  SkeletonGroup,
+  SkeletonText,
   Spinner,
   StatusDot,
   StudyAutocomplete,
   StudyMultiAutocomplete,
   Switch,
+  TabPanel,
+  Tabs,
   TextField,
   Textarea,
   Tip,
+  ToastProvider,
   UploadIcon,
   UserIcon,
   WarnIcon,
   WorksheetAutocomplete,
   WorksheetMultiAutocomplete,
-  useComboboxText
+  useComboboxText,
+  useToast
 });
