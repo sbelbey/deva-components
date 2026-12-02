@@ -4,6 +4,7 @@
 
 ### Agregado
 - Tanda 1 de DEVA-235 (DEVA-776), elegida por uso real en DEVA, Nexus, portal y lab: `Dialog` (foco que entra y no se escapa y vuelve al cerrar, Escape y clic en el fondo piden cerrar con el motivo, scroll de la página trabado, apilados: responde sólo el de arriba, `dismissible` para cuando guarda), `ConfirmDialog` (el del portal: foco en «Volver», no se cierra mientras procesa), `Switch` y `Checkbox` (controles nativos: Espacio, formularios, `indeterminate`), `Textarea` (etiqueta flotante, contador, `autoGrow` hasta `maxRows`). `Button` suma `tone="danger"`. 59 pruebas nuevas; la verificación por mutación (40 roturas) las detecta todas.
+- Tanda 2A de DEVA-235, piezas de presentación: `Badge` (etiqueta de estado en cinco tonos y tres variantes, con punto e ícono; con `onRemove` hace de Chip, con botón «quitar» accesible), `Card` con `CardHeader`, `CardContent` y `CardFooter` (estática, o botón con foco, Enter y Espacio si tiene `onClick`), `EmptyState` (ícono, título como encabezado, explicación y acción; no se anuncia solo) y `Skeleton`, `SkeletonText` y `SkeletonGroup` (esqueletos de carga que pulsan salvo que la persona pidió menos movimiento; el grupo anuncia «Cargando…» una vez). 46 pruebas nuevas; la verificación por mutación (71 roturas) las detecta todas.
 
 ## [1.1.1] - Sin publicar
 

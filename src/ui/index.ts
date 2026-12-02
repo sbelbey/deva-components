@@ -103,3 +103,13 @@ export { Switch } from './primitives/Switch';
 export type { SwitchProps } from './primitives/Switch';
 export { Textarea } from './primitives/Textarea';
 export type { TextareaProps } from './primitives/Textarea';
+
+// Presentación: etiquetas, tarjetas, vacíos y carga.
+export { Badge } from './primitives/Badge';
+export type { BadgeProps, BadgeTone } from './primitives/Badge';
+export { Card, CardContent, CardFooter, CardHeader } from './primitives/Card';
+export type { CardHeaderProps, CardProps } from './primitives/Card';
+export { Skeleton, SkeletonGroup, SkeletonText } from './primitives/Skeleton';
+export type { SkeletonGroupProps, SkeletonProps, SkeletonTextProps } from './primitives/Skeleton';
+export { EmptyState } from './components/EmptyState';
+export type { EmptyStateProps } from './components/EmptyState';
