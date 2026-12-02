@@ -113,3 +113,13 @@ export { Skeleton, SkeletonGroup, SkeletonText } from './primitives/Skeleton';
 export type { SkeletonGroupProps, SkeletonProps, SkeletonTextProps } from './primitives/Skeleton';
 export { EmptyState } from './components/EmptyState';
 export type { EmptyStateProps } from './components/EmptyState';
+
+// Selección, pestañas, menús y paginación.
+export { Select } from './components/Select';
+export type { SelectOption, SelectProps } from './components/Select';
+export { TabPanel, Tabs } from './components/Tabs';
+export type { TabItem, TabsProps } from './components/Tabs';
+export { Menu } from './components/Menu';
+export type { MenuEntry, MenuItem, MenuProps } from './components/Menu';
+export { Pagination } from './components/Pagination';
+export type { PaginationProps } from './components/Pagination';

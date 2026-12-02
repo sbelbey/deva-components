@@ -1,0 +1,302 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { cx } from '../primitives/cx';
+import { ChevronDownIcon } from '../primitives/icons';
+import {
+  firstEnabled,
+  isTypeaheadKey,
+  lastEnabled,
+  matchTypeahead,
+  moveBy,
+  nextEnabled,
+  useTypeahead,
+} from '../primitives/listNav';
+import { popupStyle, useClickOutside } from '../primitives/popup';
+import { useAnchorRect } from '../primitives/useAnchorRect';
+
+export interface SelectOption {
+  /** Id de la opción: es lo que guarda y devuelve el campo. */
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+export interface SelectProps {
+  /** Etiqueta flotante, como la de `TextField`. */
+  label: string;
+  options: readonly SelectOption[];
+  /** Valor (id) de la opción elegida. Controlado: el campo siempre muestra lo que dice `value`. */
+  value: string;
+  /** Se llama al elegir una opción distinta de la actual. */
+  onChange: (value: string) => void;
+  /** Texto que se ve mientras no hay nada elegido. */
+  placeholder?: string;
+  /** Agrega una primera opción «sin valor» (por ejemplo «Todos») que se elige con valor `''`. */
+  emptyOption?: string;
+  /** Marca el campo con error y muestra `helperText` en rojo. */
+  error?: boolean;
+  helperText?: string;
+  disabled?: boolean;
+  /** Con nombre, el valor viaja en los formularios (campo oculto). */
+  name?: string;
+  id?: string;
+  /** Versión baja (tablas y filtros): la etiqueta queda sólo para lectores de pantalla. */
+  compact?: boolean;
+  /** Clases del contenedor (ancho, margen). */
+  className?: string;
+}
+
+/**
+ * Campo de selección con lista desplegable, como el Select de MUI que usa DEVA y el de Radix/shadcn de Nexus. Es un
+ * botón (`role="combobox"`) y una lista en un portal fijo que ninguna tabla ni diálogo recorta.
+ *
+ * - Teclado: Enter, Espacio y las flechas abren; flechas, Inicio/Fin y RePág/AvPág mueven (saltean las
+ *   deshabilitadas, las flechas dan la vuelta); Enter o Espacio eligen; escribir letras busca; Escape cierra sin
+ *   cerrar el diálogo de afuera; Tab cierra.
+ * - El foco queda siempre en el botón (la opción resaltada va en `aria-activedescendant`).
+ */
+export function Select({
+  label,
+  options,
+  value,
+  onChange,
+  placeholder,
+  emptyOption,
+  error = false,
+  helperText,
+  disabled = false,
+  name,
+  id,
+  compact = false,
+  className,
+}: SelectProps) {
+  const autoId = useId();
+  const baseId = id ?? autoId;
+  const labelId = `${baseId}-label`;
+  const valueId = `${baseId}-value`;
+  const listId = `${baseId}-listbox`;
+  const helperId = `${baseId}-helper`;
+  const optionId = (index: number) => `${baseId}-option-${index}`;
+
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const anchorRef = useRef<HTMLDivElement | null>(null);
+  const popupRef = useRef<HTMLDivElement | null>(null);
+
+  const [openState, setOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [highlighted, setHighlighted] = useState(-1);
+  const typeahead = useTypeahead();
+
+  const open = openState && !disabled;
+  const entries: SelectOption[] =
+    emptyOption === undefined ? [...options] : [{ value: '', label: emptyOption }, ...options];
+  const labels = entries.map((entry) => entry.label);
+  const disabledFlags = entries.map((entry) => Boolean(entry.disabled));
+  const selectedIndex = entries.findIndex((entry) => entry.value === value);
+  const displayText = selectedIndex >= 0 ? entries[selectedIndex].label : '';
+  const floated = displayText !== '' || open || focused;
+  const showPlaceholder = displayText === '' && Boolean(placeholder) && (compact || floated);
+
+  const rect = useAnchorRect(open, anchorRef);
+
+  useEffect(() => {
+    if (!open || highlighted < 0) return;
+    document.getElementById(optionId(highlighted))?.scrollIntoView?.({ block: 'nearest' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, highlighted]);
+
+  const close = () => setOpen(false);
+  const openList = (start?: number) => {
+    setOpen(true);
+    setHighlighted(
+      start !== undefined && start >= 0
+        ? start
+        : selectedIndex >= 0 && !disabledFlags[selectedIndex]
+          ? selectedIndex
+          : firstEnabled(disabledFlags),
+    );
+  };
+  useClickOutside(open, [anchorRef, popupRef], close);
+
+  const choose = (index: number) => {
+    const entry = entries[index];
+    if (!entry || entry.disabled) return;
+    close();
+    if (entry.value !== value) onChange(entry.value);
+  };
+
+  const search = (letter: string, from: number) => matchTypeahead(labels, disabledFlags, from, typeahead.type(letter));
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (disabled) return;
+    const { key } = event;
+    if (!open) {
+      if (key === 'Enter' || key === ' ' || key === 'ArrowDown' || key === 'ArrowUp') {
+        event.preventDefault();
+        openList();
+      } else if (isTypeaheadKey(event) && key !== ' ') {
+        event.preventDefault();
+        openList(search(key, selectedIndex));
+      }
+      return;
+    }
+    switch (key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        setHighlighted(nextEnabled(disabledFlags, highlighted, 1));
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        setHighlighted(nextEnabled(disabledFlags, highlighted, -1));
+        break;
+      case 'Home':
+        event.preventDefault();
+        setHighlighted(firstEnabled(disabledFlags));
+        break;
+      case 'End':
+        event.preventDefault();
+        setHighlighted(lastEnabled(disabledFlags));
+        break;
+      case 'PageDown':
+        event.preventDefault();
+        setHighlighted(moveBy(disabledFlags, highlighted, 10));
+        break;
+      case 'PageUp':
+        event.preventDefault();
+        setHighlighted(moveBy(disabledFlags, highlighted, -10));
+        break;
+      case 'Enter':
+        event.preventDefault();
+        choose(highlighted);
+        break;
+      case 'Escape':
+        // Cierra la lista y nada más: el diálogo de afuera sigue abierto.
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+        break;
+      case 'Tab':
+        close();
+        break;
+      default:
+        if (key === ' ' && !typeahead.active()) {
+          event.preventDefault();
+          choose(highlighted);
+        } else if (isTypeaheadKey(event)) {
+          event.preventDefault();
+          const match = search(key, highlighted);
+          if (match >= 0) setHighlighted(match);
+        }
+    }
+  };
+
+  const labelClasses = compact
+    ? 'sr-only'
+    : cx(
+        'pointer-events-none absolute -translate-y-1/2 bg-deva-surface px-1 text-deva-ink-soft transition-all duration-150',
+        floated ? 'top-0 left-3 text-xs' : 'top-1/2 left-3.5 text-base',
+        (focused || open) && !error && 'text-deva-action',
+        error && 'text-deva-danger',
+      );
+
+  return (
+    <div className={cx('w-full', className)}>
+      <div ref={anchorRef} className="relative">
+        <button
+          ref={buttonRef}
+          id={baseId}
+          type="button"
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-activedescendant={open && highlighted >= 0 ? optionId(highlighted) : undefined}
+          aria-labelledby={`${labelId} ${valueId}`}
+          aria-invalid={error || undefined}
+          aria-describedby={helperText ? helperId : undefined}
+          disabled={disabled}
+          onClick={() => {
+            // En Safari y Firefox de Mac el clic no enfoca los botones.
+            buttonRef.current?.focus();
+            if (open) close();
+            else openList();
+          }}
+          onKeyDown={handleKeyDown}
+          onKeyUp={(event) => {
+            // Espacio dispara el clic al soltar: ya se abrió o eligió al apretar.
+            if (event.key === ' ') event.preventDefault();
+          }}
+          onFocus={() => setFocused(true)}
+          onBlur={() => {
+            setFocused(false);
+            close();
+          }}
+          className={cx(
+            'flex w-full items-center justify-between gap-2 rounded-deva border bg-deva-surface pr-3 pl-3.5 text-left text-deva-ink transition-[border-color,box-shadow] duration-150 focus:outline-none disabled:opacity-60',
+            compact ? 'h-10 text-sm' : 'h-14 text-base',
+            error
+              ? 'border-deva-danger focus:shadow-[inset_0_0_0_1px_var(--deva-danger)]'
+              : cx(
+                  'hover:border-deva-ink-soft focus:border-deva-action focus:shadow-[inset_0_0_0_1px_var(--deva-action)]',
+                  open ? 'border-deva-action' : 'border-deva-ink-soft/50',
+                ),
+          )}
+        >
+          <span id={valueId} className={cx('block truncate', showPlaceholder && 'text-deva-ink-soft')}>
+            {displayText || (showPlaceholder ? placeholder : '')}
+          </span>
+          <ChevronDownIcon
+            className={cx('size-4 shrink-0 text-deva-ink-soft transition-transform duration-150', open && 'rotate-180')}
+          />
+        </button>
+        <span id={labelId} className={labelClasses}>
+          {label}
+        </span>
+        {name && <input type="hidden" name={name} value={value} />}
+      </div>
+      {helperText && (
+        <p id={helperId} className={cx('mt-1 ml-3.5 text-xs', error ? 'text-deva-danger' : 'text-deva-ink-soft')}>
+          {helperText}
+        </p>
+      )}
+      {open &&
+        createPortal(
+          <div
+            ref={popupRef}
+            style={popupStyle(rect, { minWidth: rect?.width })}
+            className="z-[1500] overflow-auto rounded-[10px] border border-deva-line bg-deva-surface py-1 font-deva text-deva-ink shadow-deva-md"
+            // Tocar la lista no le saca el foco al botón.
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            <ul id={listId} role="listbox" aria-labelledby={labelId}>
+              {entries.map((entry, index) => {
+                const isSelected = index === selectedIndex;
+                return (
+                  <li
+                    key={`${entry.value}-${index}`}
+                    id={optionId(index)}
+                    role="option"
+                    aria-selected={isSelected}
+                    aria-disabled={entry.disabled || undefined}
+                    onMouseMove={() => {
+                      if (!entry.disabled) setHighlighted(index);
+                    }}
+                    onClick={() => choose(index)}
+                    className={cx(
+                      'px-4 py-2 text-sm',
+                      entry.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                      index === highlighted && 'bg-deva-surface-2',
+                      isSelected && 'font-semibold text-deva-action',
+                    )}
+                  >
+                    {entry.label}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>,
+          document.body,
+        )}
+    </div>
+  );
+}
