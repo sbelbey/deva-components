@@ -1,9 +1,10 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../primitives/cx';
 import { CloseIcon } from '../primitives/icons';
+import { useModalBehavior, type ModalCloseReason } from '../primitives/useModalBehavior';
 
-export type DialogCloseReason = 'escape' | 'backdrop' | 'close';
+export type DialogCloseReason = ModalCloseReason;
 
 export interface DialogProps {
   open: boolean;
@@ -34,30 +35,6 @@ const SIZES = {
   full: 'max-w-[calc(100vw-2rem)]',
 } as const;
 
-const FOCUSABLE =
-  'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-
-// Diálogos abiertos, el de arriba es el último: sólo ése responde a Escape.
-const stack: string[] = [];
-
-// El scroll de la página se devuelve recién cuando se cierra el último diálogo.
-let scrollLocks = 0;
-let previousOverflow = '';
-function lockScroll() {
-  if (scrollLocks === 0) {
-    previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-  }
-  scrollLocks += 1;
-}
-function unlockScroll() {
-  scrollLocks -= 1;
-  if (scrollLocks === 0) document.body.style.overflow = previousOverflow;
-}
-
-const focusables = (root: HTMLElement | null) =>
-  root ? Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((node) => !node.hasAttribute('hidden')) : [];
-
 /**
  * Diálogo modal de la familia DEVA, igual al de MUI que usa DEVA: foco que entra y no se escapa, Escape y clic
  * en el fondo piden cerrar (con el motivo), el scroll de la página queda trabado y el foco vuelve a donde estaba.
@@ -75,71 +52,15 @@ export function Dialog({
   showClose = true,
   className,
 }: DialogProps) {
-  const id = useId();
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const downOnBackdrop = useRef(false);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const previous = document.activeElement as HTMLElement | null;
-    stack.push(id);
-    lockScroll();
-
-    const panel = panelRef.current;
-    if (panel && !panel.contains(document.activeElement)) {
-      const all = focusables(panel);
-      const target = all.find((node) => node.dataset.dialogClose === undefined) ?? all[0] ?? panel;
-      target.focus();
-    }
-
-    return () => {
-      stack.splice(stack.indexOf(id), 1);
-      unlockScroll();
-      if (previous && document.contains(previous)) previous.focus();
-    };
-  }, [open, id]);
+  const { id, panelRef, onKeyDown, backdropProps } = useModalBehavior({ open, dismissible, onClose });
 
   if (!open) return null;
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') {
-      if (stack[stack.length - 1] !== id) return;
-      event.stopPropagation();
-      if (!dismissible) return;
-      event.preventDefault();
-      onClose('escape');
-      return;
-    }
-    if (event.key !== 'Tab') return;
-    const all = focusables(panelRef.current);
-    if (all.length === 0) {
-      event.preventDefault();
-      return;
-    }
-    const first = all[0];
-    const last = all[all.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === panelRef.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
 
   return createPortal(
     <div
       data-testid="dialog-backdrop"
       className="fixed inset-0 z-[1400] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-      onMouseDown={(event) => {
-        downOnBackdrop.current = event.target === event.currentTarget;
-      }}
-      onClick={(event) => {
-        // Seleccionar texto adentro y soltar en el fondo no es cerrar.
-        if (event.target === event.currentTarget && downOnBackdrop.current && dismissible) onClose('backdrop');
-        downOnBackdrop.current = false;
-      }}
+      {...backdropProps}
     >
       <div
         ref={panelRef}
@@ -148,7 +69,7 @@ export function Dialog({
         aria-labelledby={`${id}-title`}
         aria-describedby={description ? `${id}-description` : undefined}
         tabIndex={-1}
-        onKeyDown={handleKeyDown}
+        onKeyDown={onKeyDown}
         className={cx(
           'flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-xl bg-deva-surface font-deva text-deva-ink shadow-deva-lg outline-none',
           SIZES[size],

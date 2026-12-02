@@ -95,6 +95,12 @@ export { Dialog } from './components/Dialog';
 export type { DialogCloseReason, DialogProps } from './components/Dialog';
 export { ConfirmDialog } from './components/ConfirmDialog';
 export type { ConfirmDialogProps } from './components/ConfirmDialog';
+export { Sheet } from './components/Sheet';
+export type { SheetCloseReason, SheetProps } from './components/Sheet';
+
+// Avisos.
+export { ToastProvider, useToast } from './components/Toast';
+export type { ToastApi, ToastOptions, ToastPlacement, ToastProviderProps, ToastTone } from './components/Toast';
 
 // Controles de formulario.
 export { Checkbox } from './primitives/Checkbox';
