@@ -27,14 +27,17 @@ __export(ui_exports, {
   Button: () => Button,
   Calendar: () => Calendar,
   Cell: () => Cell,
+  Checkbox: () => Checkbox,
   ChevronDownIcon: () => ChevronDownIcon,
   ChevronRightIcon: () => ChevronRightIcon,
   CloseIcon: () => CloseIcon,
   ColorModeSwitch: () => ColorModeSwitch,
   Combobox: () => Combobox,
+  ConfirmDialog: () => ConfirmDialog,
   DataTable: () => DataTable,
   DatePicker: () => DatePicker,
   DiagnosisAutocomplete: () => DiagnosisAutocomplete,
+  Dialog: () => Dialog,
   DoctorAutocomplete: () => DoctorAutocomplete,
   EyeIcon: () => EyeIcon,
   FileDropzone: () => FileDropzone,
@@ -56,7 +59,9 @@ __export(ui_exports, {
   StatusDot: () => StatusDot,
   StudyAutocomplete: () => StudyAutocomplete,
   StudyMultiAutocomplete: () => StudyMultiAutocomplete,
+  Switch: () => Switch,
   TextField: () => TextField,
+  Textarea: () => Textarea,
   Tip: () => Tip,
   UploadIcon: () => UploadIcon,
   UserIcon: () => UserIcon,
@@ -103,6 +108,7 @@ var variants = {
 };
 var Button = (0, import_react.forwardRef)(function Button2({
   variant = "solid",
+  tone = "default",
   loading = false,
   loadingLabel = "Cargando",
   fullWidth = false,
@@ -121,7 +127,7 @@ var Button = (0, import_react.forwardRef)(function Button2({
       "aria-busy": loading || void 0,
       className: cx(
         "inline-flex h-12 items-center justify-center rounded-deva px-5 text-base transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-deva-brand disabled:opacity-60",
-        variants[variant],
+        variant === "solid" && tone === "danger" ? "bg-deva-danger font-bold text-deva-surface hover:brightness-110" : variants[variant],
         fullWidth && "w-full",
         className
       ),
@@ -3620,6 +3626,432 @@ function WorksheetMultiAutocomplete(props) {
     }
   );
 }
+
+// src/ui/components/Dialog.tsx
+var import_react28 = require("react");
+var import_react_dom4 = require("react-dom");
+var import_jsx_runtime32 = require("react/jsx-runtime");
+var SIZES = {
+  sm: "max-w-sm",
+  md: "max-w-lg",
+  lg: "max-w-3xl",
+  xl: "max-w-6xl",
+  full: "max-w-[calc(100vw-2rem)]"
+};
+var FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+var stack = [];
+var scrollLocks = 0;
+var previousOverflow = "";
+function lockScroll() {
+  if (scrollLocks === 0) {
+    previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+  }
+  scrollLocks += 1;
+}
+function unlockScroll() {
+  scrollLocks -= 1;
+  if (scrollLocks === 0) document.body.style.overflow = previousOverflow;
+}
+var focusables = (root) => root ? Array.from(root.querySelectorAll(FOCUSABLE)).filter((node) => !node.hasAttribute("hidden")) : [];
+function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  footer,
+  size = "md",
+  dismissible = true,
+  showClose = true,
+  className
+}) {
+  const id = (0, import_react28.useId)();
+  const panelRef = (0, import_react28.useRef)(null);
+  const downOnBackdrop = (0, import_react28.useRef)(false);
+  (0, import_react28.useEffect)(() => {
+    var _a, _b;
+    if (!open) return void 0;
+    const previous = document.activeElement;
+    stack.push(id);
+    lockScroll();
+    const panel = panelRef.current;
+    if (panel && !panel.contains(document.activeElement)) {
+      const all = focusables(panel);
+      const target = (_b = (_a = all.find((node) => node.dataset.dialogClose === void 0)) != null ? _a : all[0]) != null ? _b : panel;
+      target.focus();
+    }
+    return () => {
+      stack.splice(stack.indexOf(id), 1);
+      unlockScroll();
+      if (previous && document.contains(previous)) previous.focus();
+    };
+  }, [open, id]);
+  if (!open) return null;
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape") {
+      if (stack[stack.length - 1] !== id) return;
+      event.stopPropagation();
+      if (!dismissible) return;
+      event.preventDefault();
+      onClose("escape");
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const all = focusables(panelRef.current);
+    if (all.length === 0) {
+      event.preventDefault();
+      return;
+    }
+    const first = all[0];
+    const last = all[all.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === panelRef.current)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  return (0, import_react_dom4.createPortal)(
+    /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+      "div",
+      {
+        "data-testid": "dialog-backdrop",
+        className: "fixed inset-0 z-[1400] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]",
+        onMouseDown: (event) => {
+          downOnBackdrop.current = event.target === event.currentTarget;
+        },
+        onClick: (event) => {
+          if (event.target === event.currentTarget && downOnBackdrop.current && dismissible) onClose("backdrop");
+          downOnBackdrop.current = false;
+        },
+        children: /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)(
+          "div",
+          {
+            ref: panelRef,
+            role: "dialog",
+            "aria-modal": "true",
+            "aria-labelledby": `${id}-title`,
+            "aria-describedby": description ? `${id}-description` : void 0,
+            tabIndex: -1,
+            onKeyDown: handleKeyDown,
+            className: cx(
+              "flex max-h-[calc(100vh-2rem)] w-full flex-col rounded-xl bg-deva-surface font-deva text-deva-ink shadow-deva-lg outline-none",
+              SIZES[size],
+              className
+            ),
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("header", { className: "flex items-start justify-between gap-4 px-6 pt-5 pb-3", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime32.jsxs)("div", { children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("h2", { id: `${id}-title`, className: "text-lg font-semibold tracking-[-0.01em]", children: title }),
+                  description && /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("p", { id: `${id}-description`, className: "mt-1 text-sm text-deva-ink-soft", children: description })
+                ] }),
+                dismissible && showClose && /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    "data-dialog-close": true,
+                    "aria-label": "Cerrar",
+                    onClick: () => onClose("close"),
+                    className: "-mt-1 -mr-2 flex size-9 shrink-0 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink focus-visible:outline-2 focus-visible:outline-deva-action",
+                    children: /* @__PURE__ */ (0, import_jsx_runtime32.jsx)(CloseIcon, { className: "size-5" })
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("div", { "data-testid": "dialog-body", className: "overflow-y-auto px-6 py-2 text-sm", children }),
+              footer && /* @__PURE__ */ (0, import_jsx_runtime32.jsx)("footer", { className: "flex flex-wrap justify-end gap-2 rounded-b-xl border-t border-deva-line bg-deva-bg px-6 py-3", children: footer })
+            ]
+          }
+        )
+      }
+    ),
+    document.body
+  );
+}
+
+// src/ui/components/ConfirmDialog.tsx
+var import_jsx_runtime33 = require("react/jsx-runtime");
+function ConfirmDialog({
+  open,
+  title,
+  children,
+  confirmLabel,
+  cancelLabel = "Volver",
+  tone = "danger",
+  busy = false,
+  busyLabel = "Procesando",
+  onConfirm,
+  onClose
+}) {
+  return /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
+    Dialog,
+    {
+      open,
+      title,
+      size: "sm",
+      showClose: false,
+      dismissible: !busy,
+      onClose: () => onClose(),
+      footer: /* @__PURE__ */ (0, import_jsx_runtime33.jsxs)(import_jsx_runtime33.Fragment, { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(Button, { variant: "quiet", onClick: onClose, disabled: busy, children: cancelLabel }),
+        /* @__PURE__ */ (0, import_jsx_runtime33.jsx)(
+          Button,
+          {
+            tone: tone === "danger" ? "danger" : "default",
+            loading: busy,
+            loadingLabel: busyLabel,
+            onClick: onConfirm,
+            children: confirmLabel
+          }
+        )
+      ] }),
+      children: /* @__PURE__ */ (0, import_jsx_runtime33.jsx)("div", { className: "pb-2 text-deva-ink-soft", children })
+    }
+  );
+}
+
+// src/ui/primitives/Checkbox.tsx
+var import_react29 = require("react");
+var import_jsx_runtime34 = require("react/jsx-runtime");
+function Checkbox({
+  checked,
+  onChange,
+  label,
+  indeterminate = false,
+  ariaLabel,
+  disabled = false,
+  error = false,
+  helperText,
+  name,
+  id,
+  className
+}) {
+  const autoId = (0, import_react29.useId)();
+  const inputId = id != null ? id : autoId;
+  const helperId = `${inputId}-helper`;
+  const ref = (0, import_react29.useRef)(null);
+  (0, import_react29.useEffect)(() => {
+    if (ref.current) ref.current.indeterminate = indeterminate;
+  }, [indeterminate, checked]);
+  const filled = checked || indeterminate;
+  return /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("div", { className, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)(
+      "label",
+      {
+        className: cx(
+          "inline-flex items-center gap-2.5",
+          disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
+        ),
+        children: [
+          /* @__PURE__ */ (0, import_jsx_runtime34.jsxs)("span", { className: "relative inline-flex shrink-0", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+              "input",
+              {
+                ref,
+                id: inputId,
+                type: "checkbox",
+                name,
+                checked,
+                disabled,
+                "aria-label": label ? void 0 : ariaLabel,
+                "aria-invalid": error || void 0,
+                "aria-describedby": helperText ? helperId : void 0,
+                onChange: (event) => {
+                  if (!disabled) onChange(event.target.checked);
+                },
+                className: "peer sr-only"
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+              "span",
+              {
+                "aria-hidden": true,
+                className: cx(
+                  "flex size-5 items-center justify-center rounded border-2 transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deva-action",
+                  filled ? "border-deva-action bg-deva-action text-deva-on-action" : "border-deva-ink-soft/60 bg-deva-surface",
+                  error && !filled && "border-deva-danger"
+                ),
+                children: filled && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)(
+                  "svg",
+                  {
+                    viewBox: "0 0 24 24",
+                    className: "size-4",
+                    fill: "none",
+                    stroke: "currentColor",
+                    strokeWidth: "3",
+                    strokeLinecap: "round",
+                    strokeLinejoin: "round",
+                    children: indeterminate ? /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("path", { d: "M6 12h12" }) : /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("path", { d: "M5 12.5l4.5 4.5L19 7.5" })
+                  }
+                )
+              }
+            )
+          ] }),
+          label && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("span", { className: "text-sm text-deva-ink", children: label })
+        ]
+      }
+    ),
+    helperText && /* @__PURE__ */ (0, import_jsx_runtime34.jsx)("p", { id: helperId, className: cx("mt-1 ml-7 text-xs", error ? "text-deva-danger" : "text-deva-ink-soft"), children: helperText })
+  ] });
+}
+
+// src/ui/primitives/Switch.tsx
+var import_react30 = require("react");
+var import_jsx_runtime35 = require("react/jsx-runtime");
+function Switch({
+  checked,
+  onChange,
+  label,
+  description,
+  ariaLabel,
+  disabled = false,
+  name,
+  id,
+  className
+}) {
+  const autoId = (0, import_react30.useId)();
+  const inputId = id != null ? id : autoId;
+  const descriptionId = `${inputId}-description`;
+  return /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)(
+    "label",
+    {
+      className: cx(
+        "inline-flex items-start gap-3",
+        disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+        className
+      ),
+      children: [
+        /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("span", { className: "relative mt-0.5 inline-flex shrink-0", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+            "input",
+            {
+              id: inputId,
+              type: "checkbox",
+              role: "switch",
+              name,
+              checked,
+              disabled,
+              "aria-label": label ? void 0 : ariaLabel,
+              "aria-describedby": description ? descriptionId : void 0,
+              onChange: (event) => {
+                if (!disabled) onChange(event.target.checked);
+              },
+              className: "peer sr-only"
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+            "span",
+            {
+              "data-switch-track": true,
+              "aria-hidden": true,
+              className: cx(
+                "h-6 w-11 rounded-full transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deva-action",
+                checked ? "bg-deva-action" : "bg-deva-ink-soft/40"
+              )
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime35.jsx)(
+            "span",
+            {
+              "aria-hidden": true,
+              className: cx(
+                "pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-deva-surface shadow-deva-sm transition-transform duration-150",
+                checked && "translate-x-5"
+              )
+            }
+          )
+        ] }),
+        (label || description) && /* @__PURE__ */ (0, import_jsx_runtime35.jsxs)("span", { className: "text-sm", children: [
+          label && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { className: "block font-medium text-deva-ink", children: label }),
+          description && /* @__PURE__ */ (0, import_jsx_runtime35.jsx)("span", { id: descriptionId, className: "block text-deva-ink-soft", children: description })
+        ] })
+      ]
+    }
+  );
+}
+
+// src/ui/primitives/Textarea.tsx
+var import_react31 = require("react");
+var import_jsx_runtime36 = require("react/jsx-runtime");
+var LINE_HEIGHT = 24;
+var PADDING = 32;
+function Textarea({
+  label,
+  value,
+  onChange,
+  rows = 3,
+  autoGrow = false,
+  maxRows = 8,
+  showCount = false,
+  maxLength,
+  error = false,
+  helperText,
+  wrapperClassName,
+  className,
+  id,
+  ...props
+}) {
+  const autoId = (0, import_react31.useId)();
+  const inputId = id != null ? id : autoId;
+  const helperId = `${inputId}-helper`;
+  const ref = (0, import_react31.useRef)(null);
+  const resize = () => {
+    const area = ref.current;
+    if (!area || !autoGrow) return;
+    area.style.height = "auto";
+    const max = maxRows * LINE_HEIGHT + PADDING;
+    area.style.height = `${Math.min(area.scrollHeight, max)}px`;
+    area.style.overflowY = area.scrollHeight > max ? "auto" : "hidden";
+  };
+  (0, import_react31.useLayoutEffect)(resize, [value, autoGrow, maxRows]);
+  const atLimit = maxLength !== void 0 && value.length >= maxLength;
+  return /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: wrapperClassName, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "relative", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+        "textarea",
+        {
+          ref,
+          id: inputId,
+          rows,
+          value,
+          maxLength,
+          placeholder: " ",
+          "aria-invalid": error || void 0,
+          "aria-describedby": helperText ? helperId : void 0,
+          onChange: (event) => {
+            onChange(event.target.value);
+            resize();
+          },
+          className: cx(
+            "peer block w-full resize-y rounded-deva border bg-deva-surface px-3.5 py-4 text-base leading-6 text-deva-ink transition-[border-color,box-shadow] duration-150 focus:outline-none disabled:opacity-60",
+            error ? "border-deva-danger focus:shadow-[inset_0_0_0_1px_var(--deva-danger)]" : "border-deva-ink-soft/50 hover:border-deva-ink-soft focus:border-deva-action focus:shadow-[inset_0_0_0_1px_var(--deva-action)]",
+            autoGrow && "resize-none",
+            className
+          ),
+          ...props
+        }
+      ),
+      /* @__PURE__ */ (0, import_jsx_runtime36.jsx)(
+        "label",
+        {
+          htmlFor: inputId,
+          className: "pointer-events-none absolute top-4 left-3.5 origin-left bg-deva-surface px-1 text-base text-deva-ink-soft transition-all duration-150 peer-focus:top-0 peer-focus:left-3 peer-focus:-translate-y-1/2 peer-focus:text-xs peer-focus:text-deva-action peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:left-3 peer-not-placeholder-shown:-translate-y-1/2 peer-not-placeholder-shown:text-xs",
+          children: label
+        }
+      )
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("div", { className: "mt-1 flex justify-between gap-3 px-3.5 text-xs", children: [
+      helperText ? /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("p", { id: helperId, className: error ? "text-deva-danger" : "text-deva-ink-soft", children: helperText }) : /* @__PURE__ */ (0, import_jsx_runtime36.jsx)("span", {}),
+      showCount && maxLength !== void 0 && /* @__PURE__ */ (0, import_jsx_runtime36.jsxs)("span", { className: cx("tabular-nums", atLimit ? "text-deva-warn" : "text-deva-ink-soft"), children: [
+        value.length,
+        " / ",
+        maxLength
+      ] })
+    ] })
+  ] });
+}
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
   Alert,
@@ -3629,14 +4061,17 @@ function WorksheetMultiAutocomplete(props) {
   Button,
   Calendar,
   Cell,
+  Checkbox,
   ChevronDownIcon,
   ChevronRightIcon,
   CloseIcon,
   ColorModeSwitch,
   Combobox,
+  ConfirmDialog,
   DataTable,
   DatePicker,
   DiagnosisAutocomplete,
+  Dialog,
   DoctorAutocomplete,
   EyeIcon,
   FileDropzone,
@@ -3658,7 +4093,9 @@ function WorksheetMultiAutocomplete(props) {
   StatusDot,
   StudyAutocomplete,
   StudyMultiAutocomplete,
+  Switch,
   TextField,
+  Textarea,
   Tip,
   UploadIcon,
   UserIcon,

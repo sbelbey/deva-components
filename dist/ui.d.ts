@@ -1,5 +1,5 @@
 import * as react from 'react';
-import { ReactNode, ButtonHTMLAttributes, SVGProps, InputHTMLAttributes, Ref, FocusEvent, KeyboardEvent } from 'react';
+import { ReactNode, ButtonHTMLAttributes, SVGProps, InputHTMLAttributes, Ref, FocusEvent, KeyboardEvent, TextareaHTMLAttributes } from 'react';
 import { a as SearchOption, B as BiochemistLike, e as DiagnosisLike, D as DoctorLike, I as InsuranceLike, P as PatientLike, g as DniScanResult, c as StudyLike, d as StudyProfileLike, E as ExactStudyMatch, W as WorksheetLike } from './worksheet-jTbuVCv_.js';
 
 interface AlertProps {
@@ -13,6 +13,8 @@ declare function Alert({ tone, children, className }: AlertProps): react.JSX.Ele
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     /** `solid`: acción principal. `quiet`: acción secundaria sin fondo. */
     variant?: 'solid' | 'quiet';
+    /** `danger` para acciones destructivas (sólo con `solid`). */
+    tone?: 'default' | 'danger';
     /** Muestra el spinner en lugar del texto y bloquea el botón. */
     loading?: boolean;
     /** Texto del spinner para lectores de pantalla. */
@@ -807,4 +809,116 @@ interface MultiComboboxProps<T> extends ComboboxFieldProps {
  */
 declare function MultiCombobox<T>({ search, text, onInputChange, value, onChange, hideSelected, limitTags, showSecondary, onKeyDown, preventEnterWhileSearching, label, disabled, error, helperText, placeholder, size, required, name, id, inputRef, autoFocus, loading, noOptionsText, loadingText, listboxMinWidth, className, }: MultiComboboxProps<T>): react.JSX.Element;
 
-export { Alert, type AlertProps, AuthLayout, type AuthLayoutProps, BiochemistAutocomplete, type BiochemistAutocompleteProps, BrandLockup, type BrandLockupProps, Button, type ButtonProps, Calendar, type CalendarProps, Cell, ChevronDownIcon, ChevronRightIcon, CloseIcon, type ColorMode, ColorModeSwitch, type ColorModeSwitchProps, Combobox, type ComboboxFieldProps, type ComboboxProps, type ComboboxSearch, DataTable, type DataTableColumn, type DataTableProps, DatePicker, type DatePickerProps, DiagnosisAutocomplete, type DiagnosisAutocompleteProps, DoctorAutocomplete, type DoctorAutocompleteProps, EyeIcon, FileDropzone, type FileDropzoneProps, FilterIcon, FilterToolbar, type FilterToolbarProps, type InputChangeReason, InsuranceAutocomplete, type InsuranceAutocompleteProps, InsuranceMultiAutocomplete, type InsuranceMultiAutocompleteProps, ListPage, type ListPageProps, LockIcon, type LoginCredentials, LoginForm, type LoginFormProps, MultiCombobox, type MultiComboboxProps, PasswordField, type PasswordFieldProps, PasswordInput, type PasswordInputProps, PatientDniAutocomplete, type PatientDniAutocompleteProps, SearchField, type SearchFieldProps, SearchIcon, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Spinner, type SpinnerProps, StatusDot, type StatusDotProps, StudyAutocomplete, type StudyAutocompleteProps, type StudyEnterTools, StudyMultiAutocomplete, type StudyMultiAutocompleteProps, TextField, type TextFieldProps, Tip, type TipProps, UploadIcon, UserIcon, WarnIcon, WorksheetAutocomplete, type WorksheetAutocompleteProps, type WorksheetEnterTools, WorksheetMultiAutocomplete, type WorksheetMultiAutocompleteProps, useComboboxText };
+type DialogCloseReason = 'escape' | 'backdrop' | 'close';
+interface DialogProps {
+    open: boolean;
+    /** Se llama cuando la persona pide cerrar, con el motivo. Cerrarlo de verdad es cosa del padre. */
+    onClose: (reason: DialogCloseReason) => void;
+    title: string;
+    /** Texto corto bajo el título; también describe el diálogo para lectores de pantalla. */
+    description?: string;
+    children?: ReactNode;
+    /** Acciones al pie (botones). */
+    footer?: ReactNode;
+    size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+    /**
+     * `false` mientras guarda o procesa: Escape, el fondo y la cruz no cierran (como `disableEscapeKeyDown` y
+     * `onClose` ignorado en MUI).
+     */
+    dismissible?: boolean;
+    /** Cruz «Cerrar» en la cabecera (sólo si se puede cerrar). */
+    showClose?: boolean;
+    className?: string;
+}
+/**
+ * Diálogo modal de la familia DEVA, igual al de MUI que usa DEVA: foco que entra y no se escapa, Escape y clic
+ * en el fondo piden cerrar (con el motivo), el scroll de la página queda trabado y el foco vuelve a donde estaba.
+ * Con varios apilados responde sólo el de arriba.
+ */
+declare function Dialog({ open, onClose, title, description, children, footer, size, dismissible, showClose, className, }: DialogProps): react.ReactPortal | null;
+
+interface ConfirmDialogProps {
+    open: boolean;
+    title: string;
+    children?: ReactNode;
+    confirmLabel: string;
+    /** Texto del botón que no hace nada y vuelve. */
+    cancelLabel?: string;
+    /** `danger` para acciones destructivas (borrar, descartar); `primary` para el resto. */
+    tone?: 'danger' | 'primary';
+    /** Procesando: se bloquean los botones, la acción muestra el progreso y no se puede cerrar. */
+    busy?: boolean;
+    busyLabel?: string;
+    onConfirm: () => void;
+    onClose: () => void;
+}
+/**
+ * Confirmación de una acción (el `ConfirmDialog` del portal de pedidos). El foco arranca en «Volver», no en la
+ * acción, para que un Enter apurado no borre nada.
+ */
+declare function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel, tone, busy, busyLabel, onConfirm, onClose, }: ConfirmDialogProps): react.JSX.Element;
+
+interface CheckboxProps {
+    checked: boolean;
+    /** Se llama con el valor nuevo. La casilla no cambia sola: muestra lo que le pasan. */
+    onChange: (checked: boolean) => void;
+    label?: ReactNode;
+    /** «Algunos marcados» (la casilla que marca todos): se muestra con un guion y se anuncia como mixta. */
+    indeterminate?: boolean;
+    ariaLabel?: string;
+    disabled?: boolean;
+    error?: boolean;
+    helperText?: string;
+    name?: string;
+    id?: string;
+    className?: string;
+}
+/**
+ * Casilla de verificación (la de MUI de DEVA). Es un `<input type="checkbox">` de verdad: Espacio la cambia y
+ * entra en los formularios. Con `indeterminate` se anuncia como «parcialmente marcada».
+ */
+declare function Checkbox({ checked, onChange, label, indeterminate, ariaLabel, disabled, error, helperText, name, id, className, }: CheckboxProps): react.JSX.Element;
+
+interface SwitchProps {
+    checked: boolean;
+    /** Se llama con el valor nuevo. El interruptor no cambia solo: muestra lo que le pasan. */
+    onChange: (checked: boolean) => void;
+    label?: ReactNode;
+    /** Explicación bajo el texto; también describe el interruptor para lectores de pantalla. */
+    description?: ReactNode;
+    /** Nombre para lectores de pantalla cuando no hay texto visible. */
+    ariaLabel?: string;
+    disabled?: boolean;
+    name?: string;
+    id?: string;
+    className?: string;
+}
+/**
+ * Interruptor encendido/apagado (el Switch de MUI de DEVA y el de Radix de Nexus). Es un `<input type="checkbox"
+ * role="switch">` de verdad: Espacio lo cambia, entra en los formularios y toda la fila (interruptor y texto) es
+ * clickeable.
+ */
+declare function Switch({ checked, onChange, label, description, ariaLabel, disabled, name, id, className, }: SwitchProps): react.JSX.Element;
+
+interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange' | 'placeholder'> {
+    /** Etiqueta flotante, como `TextField`. */
+    label: string;
+    value: string;
+    /** Se llama con el texto escrito. */
+    onChange: (value: string) => void;
+    /** Renglones visibles al arrancar. */
+    rows?: number;
+    /** El campo crece con el contenido (hasta `maxRows`, después scrollea), como `minRows`/`maxRows` de MUI. */
+    autoGrow?: boolean;
+    maxRows?: number;
+    /** Contador «escrito / máximo»; necesita `maxLength`. */
+    showCount?: boolean;
+    error?: boolean;
+    helperText?: string;
+    /** Clases del contenedor (ancho, margen). */
+    wrapperClassName?: string;
+}
+/** Área de texto de varios renglones, con la etiqueta flotante de `TextField`. */
+declare function Textarea({ label, value, onChange, rows, autoGrow, maxRows, showCount, maxLength, error, helperText, wrapperClassName, className, id, ...props }: TextareaProps): react.JSX.Element;
+
+export { Alert, type AlertProps, AuthLayout, type AuthLayoutProps, BiochemistAutocomplete, type BiochemistAutocompleteProps, BrandLockup, type BrandLockupProps, Button, type ButtonProps, Calendar, type CalendarProps, Cell, Checkbox, type CheckboxProps, ChevronDownIcon, ChevronRightIcon, CloseIcon, type ColorMode, ColorModeSwitch, type ColorModeSwitchProps, Combobox, type ComboboxFieldProps, type ComboboxProps, type ComboboxSearch, ConfirmDialog, type ConfirmDialogProps, DataTable, type DataTableColumn, type DataTableProps, DatePicker, type DatePickerProps, DiagnosisAutocomplete, type DiagnosisAutocompleteProps, Dialog, type DialogCloseReason, type DialogProps, DoctorAutocomplete, type DoctorAutocompleteProps, EyeIcon, FileDropzone, type FileDropzoneProps, FilterIcon, FilterToolbar, type FilterToolbarProps, type InputChangeReason, InsuranceAutocomplete, type InsuranceAutocompleteProps, InsuranceMultiAutocomplete, type InsuranceMultiAutocompleteProps, ListPage, type ListPageProps, LockIcon, type LoginCredentials, LoginForm, type LoginFormProps, MultiCombobox, type MultiComboboxProps, PasswordField, type PasswordFieldProps, PasswordInput, type PasswordInputProps, PatientDniAutocomplete, type PatientDniAutocompleteProps, SearchField, type SearchFieldProps, SearchIcon, SegmentedControl, type SegmentedControlProps, type SegmentedOption, Spinner, type SpinnerProps, StatusDot, type StatusDotProps, StudyAutocomplete, type StudyAutocompleteProps, type StudyEnterTools, StudyMultiAutocomplete, type StudyMultiAutocompleteProps, Switch, type SwitchProps, TextField, type TextFieldProps, Textarea, type TextareaProps, Tip, type TipProps, UploadIcon, UserIcon, WarnIcon, WorksheetAutocomplete, type WorksheetAutocompleteProps, type WorksheetEnterTools, WorksheetMultiAutocomplete, type WorksheetMultiAutocompleteProps, useComboboxText };

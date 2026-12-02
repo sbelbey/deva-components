@@ -89,3 +89,17 @@ export type {
   StudyMultiAutocompleteProps,
   WorksheetMultiAutocompleteProps,
 } from './autocomplete/MultiAutocompletes';
+
+// Diálogos.
+export { Dialog } from './components/Dialog';
+export type { DialogCloseReason, DialogProps } from './components/Dialog';
+export { ConfirmDialog } from './components/ConfirmDialog';
+export type { ConfirmDialogProps } from './components/ConfirmDialog';
+
+// Controles de formulario.
+export { Checkbox } from './primitives/Checkbox';
+export type { CheckboxProps } from './primitives/Checkbox';
+export { Switch } from './primitives/Switch';
+export type { SwitchProps } from './primitives/Switch';
+export { Textarea } from './primitives/Textarea';
+export type { TextareaProps } from './primitives/Textarea';

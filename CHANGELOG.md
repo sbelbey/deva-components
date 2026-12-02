@@ -1,5 +1,10 @@
 # Changelog
 
+## [Sin publicar] (1.5.0)
+
+### Agregado
+- Tanda 1 de DEVA-235 (DEVA-776), elegida por uso real en DEVA, Nexus, portal y lab: `Dialog` (foco que entra y no se escapa y vuelve al cerrar, Escape y clic en el fondo piden cerrar con el motivo, scroll de la página trabado, apilados: responde sólo el de arriba, `dismissible` para cuando guarda), `ConfirmDialog` (el del portal: foco en «Volver», no se cierra mientras procesa), `Switch` y `Checkbox` (controles nativos: Espacio, formularios, `indeterminate`), `Textarea` (etiqueta flotante, contador, `autoGrow` hasta `maxRows`). `Button` suma `tone="danger"`. 59 pruebas nuevas; la verificación por mutación (40 roturas) las detecta todas.
+
 ## [1.1.1] - Sin publicar
 
 ### Corregido

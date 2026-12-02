@@ -5,6 +5,8 @@ import { Spinner } from './Spinner';
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** `solid`: acción principal. `quiet`: acción secundaria sin fondo. */
   variant?: 'solid' | 'quiet';
+  /** `danger` para acciones destructivas (sólo con `solid`). */
+  tone?: 'default' | 'danger';
   /** Muestra el spinner en lugar del texto y bloquea el botón. */
   loading?: boolean;
   /** Texto del spinner para lectores de pantalla. */
@@ -22,6 +24,7 @@ const variants = {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
   {
     variant = 'solid',
+    tone = 'default',
     loading = false,
     loadingLabel = 'Cargando',
     fullWidth = false,
@@ -41,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       aria-busy={loading || undefined}
       className={cx(
         'inline-flex h-12 items-center justify-center rounded-deva px-5 text-base transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-deva-brand disabled:opacity-60',
-        variants[variant],
+        variant === 'solid' && tone === 'danger' ? 'bg-deva-danger font-bold text-deva-surface hover:brightness-110' : variants[variant],
         fullWidth && 'w-full',
         className,
       )}
