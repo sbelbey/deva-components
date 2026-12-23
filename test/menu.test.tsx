@@ -163,7 +163,6 @@ describe('Menu: la lista', () => {
     expect(menu().style.position).toBe('fixed');
     expect(menu().style.left).toBe('100px');
     expect(menu().style.top).toBe('64px');
-    expect(menu().style.right).toBe('');
     unmount();
     cleanup();
 
@@ -177,16 +176,16 @@ describe('Menu: la lista', () => {
       height: 40,
     } as DOMRect);
     openByClick();
-    expect(menu().style.right).toBe(`${window.innerWidth - 180}px`);
-    expect(menu().style.left).toBe('');
+    // Sin ancho medido (jsdom), el borde derecho coincide con el del botón.
+    expect(menu().style.left).toBe('180px');
   });
 
   it('la lista sigue al botón si cambia el tamaño de la ventana', () => {
     setup();
     const spy = vi.spyOn(trigger(), 'getBoundingClientRect');
-    spy.mockReturnValue({ left: 10, right: 90, top: 20, bottom: 60, width: 80, height: 40 } as DOMRect);
+    spy.mockReturnValue({ left: 30, right: 110, top: 20, bottom: 60, width: 80, height: 40 } as DOMRect);
     openByClick();
-    expect(menu().style.left).toBe('10px');
+    expect(menu().style.left).toBe('30px');
     spy.mockReturnValue({ left: 50, right: 130, top: 20, bottom: 60, width: 80, height: 40 } as DOMRect);
     act(() => {
       window.dispatchEvent(new Event('resize'));
@@ -196,6 +195,7 @@ describe('Menu: la lista', () => {
 
   it('si abajo no hay lugar, se abre hacia arriba', () => {
     setup();
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(160);
     vi.spyOn(trigger(), 'getBoundingClientRect').mockReturnValue({
       left: 10,
       right: 90,
@@ -205,8 +205,8 @@ describe('Menu: la lista', () => {
       height: 40,
     } as DOMRect);
     openByClick();
-    expect(menu().style.bottom).toBe(`${window.innerHeight - 700 + 4}px`);
-    expect(menu().style.top).toBe('');
+    expect(menu().style.top).toBe(`${700 - 4 - 160}px`);
+    vi.restoreAllMocks();
   });
 
   it('el menú tiene un ancho mínimo para que no se parta el texto', () => {

@@ -148,7 +148,9 @@ export type { SelectOption, SelectProps } from './components/Select';
 export { TabPanel, Tabs } from './components/Tabs';
 export type { TabItem, TabsProps } from './components/Tabs';
 export { Menu } from './components/Menu';
-export type { MenuEntry, MenuItem, MenuProps } from './components/Menu';
+export type { MenuEntry, MenuItem, MenuLabel, MenuProps, MenuTriggerProps } from './components/Menu';
+export { ContextMenu } from './components/ContextMenu';
+export type { ContextMenuProps } from './components/ContextMenu';
 export { Pagination } from './components/Pagination';
 export type { PaginationProps } from './components/Pagination';
 
@@ -171,3 +173,28 @@ export type { LoadingOverlayProps } from './primitives/LoadingOverlay';
 // Ventanita anclada a un botón.
 export { Popover, usePopover } from './primitives/Popover';
 export type { PopoverCloseReason, PopoverProps } from './primitives/Popover';
+
+// Botón partido, indicadores, configuración, listas, plegables, pasos y aviso general.
+export { SplitButton } from './components/SplitButton';
+export type { SplitButtonOption, SplitButtonProps } from './components/SplitButton';
+export { StatCard } from './components/StatCard';
+export type { StatCardProps } from './components/StatCard';
+export { StatGrid } from './components/StatGrid';
+export type { StatGridProps } from './components/StatGrid';
+export { Variation } from './components/Variation';
+export type { VariationProps } from './components/Variation';
+export { SettingsCard } from './components/SettingsCard';
+export type { SettingsCardProps } from './components/SettingsCard';
+export { List } from './components/List';
+export type { ListProps } from './components/List';
+export { ListItem } from './components/ListItem';
+export type { ListItemProps } from './components/ListItem';
+export { ListGroup } from './components/ListGroup';
+export type { ListGroupProps } from './components/ListGroup';
+export { Accordion } from './components/Accordion';
+export type { AccordionProps } from './components/Accordion';
+export { AccordionGroup } from './components/AccordionGroup';
+export { Stepper } from './components/Stepper';
+export type { StepperProps, StepperStep } from './components/Stepper';
+export { Banner } from './components/Banner';
+export type { BannerProps } from './components/Banner';

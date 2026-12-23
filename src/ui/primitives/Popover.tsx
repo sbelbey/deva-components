@@ -54,6 +54,8 @@ const ORIGINS = {
 /**
  * Ventanita anclada a un botón, con cualquier contenido (el `Popover` de MUI). Es un diálogo **no modal**: se cierra
  * con Escape, con un clic afuera o cuando el foco se va a otro lado, y devuelve el foco al botón.
+ *
+ * Antes de abrir un `Dialog` desde su contenido hay que cerrarla: queda en una capa más alta y lo taparía.
  */
 export function Popover({
   open,

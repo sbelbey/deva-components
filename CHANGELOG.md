@@ -20,10 +20,22 @@
   - `Popover` (nuevo): ventanita que se abre desde un botón, como la de la campanita de comunicados. Se cierra con Escape, con un clic afuera o al salir con la tecla Tab.
   - Un ícono nuevo (campanita).
   - 197 pruebas nuevas; se rompió el código a propósito de 270 formas y las pruebas detectaron 268 (las otras dos no cambian nada que se pueda observar).
+- Tanda 4B de DEVA-235 (DEVA-938), menús, indicadores, listas y avisos:
+  - `Menu` suma títulos de grupo, una segunda línea en cada acción (por ejemplo, por qué está apagada), el atajo de teclado, la opción elegida con tilde, colores de advertencia y de confirmación, una cabecera fija («Orden 245» y el paciente), abrirse desde un botón propio y ancho a medida. El menú de una orden entra entero en una pantalla de 1366×768.
+  - `ContextMenu` (nuevo): el mismo menú con clic derecho, la tecla Menú o Mayús+F10.
+  - `SplitButton` (nuevo): el botón partido de «Guardar»: la flecha elige la forma de guardar y el botón grande la ejecuta.
+  - `StatCard`, `Variation` y `StatGrid` (nuevos): tarjetas con un número, cuánto subió o bajó, y la grilla que las acomoda.
+  - `SettingsCard` (nuevo): la tarjeta de Configuraciones. Al editar, el cursor queda en el primer campo (antes se perdía).
+  - `List`, `ListItem` y `ListGroup` (nuevos): listas para leer, elegir o marcar, con botones al final.
+  - `Accordion` y `AccordionGroup` (nuevos): bloques que se pliegan.
+  - `Stepper` (nuevo): en qué paso se está; en pantalla angosta queda «Paso 2 de 4».
+  - `Banner` (nuevo): avisos de toda la aplicación (licencia vencida, descarga de una actualización), siempre por debajo de las ventanas de diálogo.
+  - 161 pruebas nuevas; se rompió el código a propósito de 361 formas y las pruebas las detectaron todas.
 
 ### Cambiado
 - El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.
 - `Alert` ahora muestra un ícono (también el error del formulario de ingreso).
+- `Menu` se ubica igual que las ventanitas: si no entra ni arriba ni abajo del botón, se abre a su costado, sin taparlo (y si tampoco entra ahí, se corre hasta entrar entero) en lugar de quedar recortado con scroll. El segundo clic de un doble clic no ejecuta ninguna acción. Sus acciones son un poco más bajas (32 píxeles).
 
 ### Corregido
 - La etiqueta de los campos (texto, área de texto, lista, fecha y selección múltiple) ya no deja un rectángulo blanco al subir al borde, ni sobre el fondo de la página ni sobre una tarjeta (DEVA-934).
@@ -36,6 +48,7 @@
 - El área de texto que crece sola ya no muestra la manija para agrandarla.
 - En el calendario, el año elegido se sigue leyendo al pasarle el mouse.
 - La etiqueta de estado gris «sólo contorno» tiene un borde que se ve.
+- El círculo gris claro de `Avatar` lleva borde: en modo oscuro casi no se distinguía de la tarjeta (DEVA-938).
 
 ### Interno
 - Las pruebas fallan solas si dos estilos se pisan en el mismo elemento. Se quitaron los que sobraban sin cambiar cómo se ve cada pieza.

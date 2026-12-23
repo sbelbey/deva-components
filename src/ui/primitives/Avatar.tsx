@@ -23,7 +23,8 @@ const colors = [
   'bg-deva-chip-bg text-deva-chip-ink',
   'bg-deva-action text-deva-on-action',
   'bg-deva-ink-soft text-deva-surface',
-  'bg-deva-surface-2 text-deva-ink-soft',
+  // En oscuro casi no se distingue de la tarjeta: lleva borde.
+  'border border-deva-ink-soft/50 bg-deva-surface-2 text-deva-ink-soft',
 ] as const;
 
 // La primera letra entera: bandera, o un signo con sus acentos, tono de piel y los emojis que se le unen.

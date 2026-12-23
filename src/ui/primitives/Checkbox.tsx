@@ -15,6 +15,11 @@ export interface CheckboxProps {
   name?: string;
   id?: string;
   className?: string;
+  /** Reemplaza el acomodo de la etiqueta, que pasa a ocupar todo (una fila de lista). */
+  labelClassName?: string;
+  /** Si la etiqueta trae más que el nombre: cuál es el nombre y qué lo describe. */
+  labelledBy?: string;
+  describedBy?: string;
 }
 
 /**
@@ -33,6 +38,9 @@ export function Checkbox({
   name,
   id,
   className,
+  labelClassName,
+  labelledBy,
+  describedBy,
 }: CheckboxProps) {
   const autoId = useId();
   const inputId = id ?? autoId;
@@ -48,7 +56,7 @@ export function Checkbox({
     <div className={className}>
       <label
         className={cx(
-          'inline-flex items-center gap-2.5',
+          labelClassName ?? 'inline-flex items-center gap-2.5',
           disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
         )}
       >
@@ -62,7 +70,8 @@ export function Checkbox({
             disabled={disabled}
             aria-label={label ? undefined : ariaLabel}
             aria-invalid={error || undefined}
-            aria-describedby={helperText ? helperId : undefined}
+            aria-labelledby={labelledBy}
+            aria-describedby={cx(describedBy, !!helperText && helperId) || undefined}
             onChange={(event) => {
               if (!disabled) onChange(event.target.checked);
             }}
@@ -91,7 +100,11 @@ export function Checkbox({
             )}
           </span>
         </span>
-        {label && <span className="text-sm text-deva-ink">{label}</span>}
+        {label && (
+          <span className={labelClassName ? 'flex min-w-0 flex-1 items-center gap-3' : 'text-sm text-deva-ink'}>
+            {label}
+          </span>
+        )}
       </label>
       {helperText && (
         <p id={helperId} className={cx('mt-1 ml-7 text-xs', error ? 'text-deva-danger' : 'text-deva-ink-soft')}>
