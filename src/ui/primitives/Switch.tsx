@@ -43,7 +43,7 @@ export function Switch({
         className,
       )}
     >
-      <span className="relative mt-0.5 inline-flex shrink-0">
+      <span className="relative inline-flex shrink-0">
         <input
           id={inputId}
           type="checkbox"
@@ -75,7 +75,8 @@ export function Switch({
         />
       </span>
       {(label || description) && (
-        <span className="text-sm">
+        // El relleno deja el renglón tan alto como el interruptor (24 px): la primera línea queda a su altura.
+        <span className="py-0.5 text-sm">
           {label && <span className="block font-medium text-deva-ink">{label}</span>}
           {description && (
             <span id={descriptionId} className="block text-deva-ink-soft">

@@ -1,8 +1,9 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '../primitives/Button';
 import { CounterBadge } from '../primitives/CounterBadge';
 import { cx, sets } from '../primitives/cx';
 import { ChevronDownIcon, FilterIcon } from '../primitives/icons';
+import { ClearFiltersButton, firstField, useRescueFocus } from './ClearFiltersButton';
 
 export interface FilterToolbarProps {
   /** El `SearchField` de la pantalla. */
@@ -46,6 +47,10 @@ export function FilterToolbar({
   const [ownOpen, setOwnOpen] = useState(false);
   const open = moreFiltersOpen ?? ownOpen;
   const panelId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  // Sin campos en el panel, o si al limpiar se plegó, queda el botón que lo abre.
+  const onFocusLost = useRescueFocus(() => (firstField(panelRef.current) ?? toggleRef.current)?.focus());
   // Sin buscador, los botones van a la derecha junto con «Filtros».
   const pushActions = !search && Boolean(actions);
   const toggle = () => {
@@ -60,6 +65,7 @@ export function FilterToolbar({
         {actions && <div className={cx('flex items-center gap-2', pushActions && 'ml-auto')}>{actions}</div>}
         {moreFilters && (
           <Button
+            ref={toggleRef}
             variant="quiet"
             size="sm"
             aria-expanded={open}
@@ -68,7 +74,13 @@ export function FilterToolbar({
             onClick={toggle}
             className={cx('min-h-10', !pushActions && 'ml-auto')}
             startIcon={
-              <CounterBadge count={activeMoreFilters} tone="action" decorative>
+              <CounterBadge
+                count={activeMoreFilters}
+                tone="action"
+                decorative
+                // Con dos cifras o «99+» el globito sale más del ícono y tocaba la palabra.
+                className={cx(activeMoreFilters > 99 ? 'mr-3' : activeMoreFilters > 9 && 'mr-1')}
+              >
                 <FilterIcon />
               </CounterBadge>
             }
@@ -82,14 +94,15 @@ export function FilterToolbar({
       </div>
       {moreFilters && open && (
         <div
+          ref={panelRef}
           id={panelId}
           className="mt-3 flex flex-wrap items-center gap-3 rounded-[10px] border border-deva-line bg-deva-surface p-4"
         >
           {moreFilters}
           {activeMoreFilters > 0 && onClearMoreFilters && (
-            <Button variant="quiet" size="sm" onClick={onClearMoreFilters}>
+            <ClearFiltersButton onClick={onClearMoreFilters} onFocusLost={onFocusLost}>
               {clearLabel}
-            </Button>
+            </ClearFiltersButton>
           )}
         </div>
       )}

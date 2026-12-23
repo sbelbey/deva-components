@@ -96,7 +96,7 @@ export function Dialog({
             </button>
           )}
         </header>
-        <div data-testid="dialog-body" className="overflow-y-auto px-6 py-2 text-sm">
+        <div data-testid="dialog-body" className={cx('overflow-y-auto px-6 text-sm', footer ? 'py-2' : 'pt-2 pb-6')}>
           {children}
         </div>
         {footer && (

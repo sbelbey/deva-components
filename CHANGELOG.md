@@ -100,6 +100,13 @@
 - Al elegir un año de la lista el foco vuelve al calendario, y la lista se recorre con las flechas en vez de con 200 pulsaciones de Tab.
 - Dentro de un bloque deshabilitado, las partes de una fecha ya no aceptan teclado.
 - Al elegir otra opción en `SegmentedControl`, los botones ya no se corren.
+- Las ventanas y los paneles sin botones abajo ya no se ven cortados: dejan aire al final (DEVA-235).
+- Un doble clic en el botón que abre una ventana, un panel o una ficha lateral ya no la cierra en el momento.
+- Al usar «Limpiar filtros», el cursor queda en el primer filtro en lugar de perderse.
+- En «Filtros», el número de dos o tres cifras ya no toca la palabra.
+- El texto de un interruptor queda a la misma altura que el interruptor.
+- El botón de sesión (`UserBadge`) con menú ahora entrega su referencia a la aplicación.
+- Retoques finales: 33 pruebas nuevas; se rompió el código a propósito de 40 formas y las pruebas las detectan todas.
 
 ### Interno
 - Las pruebas fallan solas si dos estilos se pisan en el mismo elemento. Se quitaron los que sobraban sin cambiar cómo se ve cada pieza.

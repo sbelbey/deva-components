@@ -1,6 +1,6 @@
-import type { FormEvent, HTMLAttributes, KeyboardEvent, ReactNode } from 'react';
-import { Button } from '../primitives/Button';
+import { useRef, type FormEvent, type HTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import { cx, sets } from '../primitives/cx';
+import { ClearFiltersButton, firstField, useRescueFocus } from './ClearFiltersButton';
 
 export interface FilterBarProps extends Omit<HTMLAttributes<HTMLElement>, 'onSubmit'> {
   /** Los filtros. En tamaño `sm` (40 px), que es el alto al que se acomodan los botones. */
@@ -36,6 +36,16 @@ export function FilterBar({
   ...props
 }: FilterBarProps) {
   const clearable = changedFilters > 0 && Boolean(onClear);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const onFocusLost = useRescueFocus(() => {
+    const row = rowRef.current!;
+    const field = firstField(row);
+    if (field) return field.focus();
+    // Sin campos, la barra entera.
+    const bar = row.parentElement!;
+    if (!bar.hasAttribute('tabindex')) bar.tabIndex = -1;
+    bar.focus();
+  });
   const classes = cx(
     'rounded-xl border border-deva-line bg-deva-surface p-4 font-deva text-deva-ink',
     !sets(className, 'mb') && 'mb-4',
@@ -43,19 +53,23 @@ export function FilterBar({
   );
   // Por arriba y no por el centro: el error que aparece debajo de un campo no mueve a los demás.
   const row = (
-    <div data-filter-row="" className="flex flex-wrap items-start gap-3">
+    <div ref={rowRef} data-filter-row="" className="flex flex-wrap items-start gap-3">
       {children}
       {(primaryAction || clearable) && (
-        <div className={SLOT}>
+        <div data-filter-slot="" className={SLOT}>
           {primaryAction}
           {clearable && (
-            <Button variant="quiet" size="sm" onClick={onClear}>
+            <ClearFiltersButton onClick={onClear} onFocusLost={onFocusLost}>
               {`Limpiar filtros (${changedFilters})`}
-            </Button>
+            </ClearFiltersButton>
           )}
         </div>
       )}
-      {actions && <div className={cx(SLOT, 'ml-auto')}>{actions}</div>}
+      {actions && (
+        <div data-filter-slot="" className={cx(SLOT, 'ml-auto')}>
+          {actions}
+        </div>
+      )}
     </div>
   );
 
