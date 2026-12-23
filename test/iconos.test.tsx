@@ -24,6 +24,7 @@ const names = [
   'ChevronUpIcon',
   'CalendarIcon',
   'ClockIcon',
+  'BellIcon',
 ];
 
 describe('Íconos', () => {

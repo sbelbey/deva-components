@@ -10,6 +10,16 @@
   - `Alert` suma el tono `info`, las variantes con borde y llena, título, botón de acción, cruz para cerrar e ícono según el tono.
   - 17 íconos nuevos.
   - 163 pruebas nuevas; la verificación por mutación (190 roturas) las detecta todas.
+- Tanda 4A de DEVA-235 (DEVA-935), piezas chicas de presentación y la ventanita:
+  - `Divider` (nuevo): línea divisoria, sola, parada o con un texto en el medio; también hace de título de sección de un formulario.
+  - `ProgressBar` (nuevo): barra de avance con o sin porcentaje conocido.
+  - `CounterBadge` (nuevo): el numerito de pendientes sobre un botón o suelto («99+» de tope).
+  - `Avatar` (nuevo): foto o iniciales de una persona, con un color fijo según el nombre. Ya no falla si falta el apellido.
+  - `Kbd` (nuevo): la tecla de un atajo dentro de un botón o de un texto.
+  - `DevaLoader` (nuevo): el indicador de carga de DEVA (logo y tres puntos), y `LoadingOverlay` (nuevo) para ponerlo sobre una parte de la pantalla o sobre toda la ventana sin que se pueda tocar lo de abajo.
+  - `Popover` (nuevo): ventanita que se abre desde un botón, como la de la campanita de comunicados. Se cierra con Escape, con un clic afuera o al salir con la tecla Tab.
+  - Un ícono nuevo (campanita).
+  - 197 pruebas nuevas; se rompió el código a propósito de 270 formas y las pruebas detectaron 268 (las otras dos no cambian nada que se pueda observar).
 
 ### Cambiado
 - El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.

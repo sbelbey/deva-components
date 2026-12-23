@@ -255,3 +255,12 @@ export function ClockIcon(props: IconProps) {
     </Icon>
   );
 }
+
+export function BellIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M18 9a6 6 0 10-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9z" />
+      <path d="M10 20a2.2 2.2 0 004 0" />
+    </Icon>
+  );
+}
