@@ -1,12 +1,17 @@
-import { forwardRef, useState, type InputHTMLAttributes } from 'react';
-import { cx } from './cx';
+import { forwardRef, useState } from 'react';
 import { EyeIcon } from './icons';
+import { TextField, type TextFieldProps } from './TextField';
 
-export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
-  /** Clases del contenedor (ancho, margen). */
-  wrapperClassName?: string;
+export interface PasswordInputProps extends Omit<
+  TextFieldProps,
+  'type' | 'endAdornment' | 'endSize' | 'label' | 'hideLabel' | 'compact'
+> {
+  /** Sin etiqueta es el campo bajo de formularios densos: se nombra con `aria-label` o el `placeholder`. */
+  label?: string;
+  /** `true`: la etiqueta del campo queda sólo para lectores de pantalla. Un texto: nombre del ojo para ocultar. */
+  hideLabel?: boolean | string;
+  /** Nombre del ojo para mostrar. */
   showLabel?: string;
-  hideLabel?: string;
 }
 
 /**
@@ -15,33 +20,33 @@ export interface PasswordInputProps extends Omit<InputHTMLAttributes<HTMLInputEl
  * lo que va a pasar al tocarlo.
  */
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(
-  { className, wrapperClassName, showLabel = 'Mostrar contraseña', hideLabel = 'Ocultar contraseña', disabled, ...props },
+  { label = '', hideLabel, showLabel = 'Mostrar contraseña', size, disabled, ...props },
   ref,
 ) {
   const [visible, setVisible] = useState(false);
+  const eyeHideLabel = typeof hideLabel === 'string' ? hideLabel : 'Ocultar contraseña';
   return (
-    <div className={cx('relative', wrapperClassName)}>
-      <input
-        ref={ref}
-        type={visible ? 'text' : 'password'}
-        disabled={disabled}
-        className={cx(
-          'w-full rounded-deva border border-deva-line bg-deva-surface py-2 pr-10 pl-3 text-sm text-deva-ink outline-none placeholder:text-deva-ink-soft focus:border-deva-action disabled:opacity-50',
-          className,
-        )}
-        {...props}
-      />
-      <button
-        type="button"
-        disabled={disabled}
-        tabIndex={-1}
-        onClick={() => setVisible((value) => !value)}
-        aria-label={visible ? hideLabel : showLabel}
-        aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-deva text-deva-ink-soft hover:text-deva-ink disabled:opacity-50"
-      >
-        <EyeIcon off={visible} className="size-4" />
-      </button>
-    </div>
+    <TextField
+      ref={ref}
+      label={label}
+      type={visible ? 'text' : 'password'}
+      size={size ?? (label ? 'md' : 'sm')}
+      hideLabel={!label || hideLabel === true}
+      disabled={disabled}
+      endAdornment={
+        <button
+          type="button"
+          disabled={disabled}
+          tabIndex={-1}
+          onClick={() => setVisible((value) => !value)}
+          aria-label={visible ? eyeHideLabel : showLabel}
+          aria-pressed={visible}
+          className="flex size-9 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink"
+        >
+          <EyeIcon off={visible} />
+        </button>
+      }
+      {...props}
+    />
   );
 });

@@ -10,10 +10,18 @@
   - `Alert` suma el tono `info`, las variantes con borde y llena, título, botón de acción, cruz para cerrar e ícono según el tono.
   - 17 íconos nuevos.
   - 163 pruebas nuevas; la verificación por mutación (190 roturas) las detecta todas.
+- Tanda 3B de DEVA-235 (DEVA-936), campos, números y opciones:
+  - Todos los campos (texto, contraseña, área de texto, lista, fecha y autocompletes) tienen un alto bajo de 40 píxeles (`size="sm"`) que ahora deja la etiqueta a la vista, `hideLabel` para ocultarla, `required` con asterisco, y `helperText` y `error` con el mismo nombre en todos.
+  - `NumberField` y `MoneyField` (nuevos): coma decimal y punto de miles; no dejan escribir lo que no es un número, la rueda del mouse no cambia el valor y avisan fuera de rango al salir.
+  - `parseLocaleNumber` y `formatLocaleNumber` (nuevos): una sola forma de leer y escribir números para todas las aplicaciones («1.785» es mil setecientos ochenta y cinco; «785.16» tiene decimales).
+  - `RadioGroup` (una opción entre varias, también como tarjetas), `FieldGroup` (título para un grupo de campos), `ToggleGroup` (varias opciones a la vez) y `ToggleButton` (botón de encendido y apagado), nuevos.
+  - `SegmentedControl` suma íconos, opciones deshabilitadas, un alto de 44 píxeles, ancho completo, ayuda y error.
 
 ### Cambiado
 - El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.
 - `Alert` ahora muestra un ícono (también el error del formulario de ingreso).
+- `compact` en los campos queda obsoleto (es `size="sm" hideLabel`). En los autocompletes, `size="sm"` pasa a mostrar la etiqueta.
+- `PasswordInput` se ve como los demás campos (borde visible, 40 píxeles sin etiqueta) y ahora admite etiqueta flotante.
 
 ### Corregido
 - La etiqueta de los campos (texto, área de texto, lista, fecha y selección múltiple) ya no deja un rectángulo blanco al subir al borde, ni sobre el fondo de la página ni sobre una tarjeta (DEVA-934).
@@ -26,11 +34,15 @@
 - El área de texto que crece sola ya no muestra la manija para agrandarla.
 - En el calendario, el año elegido se sigue leyendo al pasarle el mouse.
 - La etiqueta de estado gris «sólo contorno» tiene un borde que se ve.
+- Un campo con error tiene la etiqueta gris también al escribir en él, y el texto del error se anuncia a los lectores de pantalla (DEVA-936).
+- La selección múltiple deja aire entre la etiqueta y las opciones elegidas, ya no encima el texto de ejemplo con la etiqueta y, dentro de un bloque deshabilitado, no muestra la cruz para quitar.
+- Las casillas e interruptores dentro de un bloque deshabilitado se ven apagados.
 
 ### Interno
 - Las pruebas fallan solas si dos estilos se pisan en el mismo elemento. Se quitaron los que sobraban sin cambiar cómo se ve cada pieza.
 - El catálogo usa la tipografía Inter, como las aplicaciones.
 - 114 pruebas nuevas; se rompió el código a propósito de 119 formas y las pruebas detectaron 118 (la restante no cambia nada que se pueda observar con los estilos actuales).
+- Tanda 3B: 249 pruebas nuevas; se rompió el código a propósito de 248 formas y las pruebas detectaron 246 (las otras dos no cambian nada que se pueda observar).
 
 ## [1.2.0] - 2026-12-02
 

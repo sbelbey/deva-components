@@ -49,7 +49,7 @@ export function Checkbox({
       <label
         className={cx(
           'inline-flex items-center gap-2.5',
-          disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+          'cursor-pointer has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60',
         )}
       >
         <span className="relative inline-flex shrink-0">
