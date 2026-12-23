@@ -298,3 +298,9 @@ export { EventList } from './components/EventList';
 export type { EventListProps } from './components/EventList';
 export { eventsOnDay } from './components/calendar/calendarEvents';
 export type { CalendarCategory, CalendarEvent } from './components/calendar/calendarEvents';
+
+// Gráficos sin recharts (los de líneas y barras van en `deva-components/charts`).
+export { ChartCard } from './components/ChartCard';
+export type { ChartCardProps, ChartSeries, ChartTable } from './components/ChartCard';
+export { BarList } from './components/BarList';
+export type { BarListItem, BarListProps } from './components/BarList';

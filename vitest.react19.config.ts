@@ -18,6 +18,8 @@ export default defineConfig({
       { find: /^react-dom\/(.*)$/, replacement: r19('react-dom') + '/$1' },
       { find: /^@testing-library\/react$/, replacement: r19('@testing-library/react') },
       { find: /^@testing-library\/dom$/, replacement: r19('@testing-library/dom') },
+      // recharts también desde acá: instalado en la raíz traería el React 18 (y react-is viejo) del paquete.
+      { find: /^recharts$/, replacement: r19('recharts/es6/index.js') },
     ],
   },
   test: {

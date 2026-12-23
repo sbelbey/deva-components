@@ -74,6 +74,10 @@
   - `EventCalendar` (nuevo): calendario de mes o semana para guardias, vacaciones, licencias, feriados y reuniones. Se recorre entero con el teclado, en pantallas angostas muestra puntos de color y la cantidad, lo que falta aprobar se ve rayado y la leyenda sirve para elegir qué mostrar.
   - `EventList` (nuevo): lo que hay en un día, agrupado por tipo, con botones en cada renglón.
   - Seis colores propios para tipos y gráficos, distintos de los de «bien», «atención» y «error», que también se distinguen con daltonismo.
+- Tanda 7B de DEVA-235 (DEVA-942), gráficos:
+  - `ChartCard` (nuevo): la tarjeta de un gráfico, con título, leyenda que apaga y prende series (las que quedan no cambian de color), «Ver como tabla» sin que cambie el alto, carga, error con «Reintentar» y vacío.
+  - `BarList` (nuevo): un ranking en renglones (nombre, barra y número), con «Ver los restantes».
+  - `LineChart` y `BarChart` (nuevos), en una entrada aparte, `deva-components/charts`: el dato se lee con el mouse o con las flechas del teclado, el mes en curso va punteado y los números van como se escriben en Argentina. Para usarlos, la aplicación tiene que tener instalado `recharts` 3; quien no los usa no instala nada.
 
 ### Cambiado
 - El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.
@@ -112,6 +116,8 @@
 - Tanda 3B: 249 pruebas nuevas; se rompió el código a propósito de 248 formas y las pruebas detectaron 246 (las otras dos no cambian nada que se pueda observar).
 - Tanda 3C: 255 pruebas nuevas; se rompió el código a propósito de 317 formas y las pruebas detectaron 316 (la restante no cambiaba nada que se pueda observar).
 - Tanda 7A: 81 pruebas nuevas; se rompió el código a propósito de 125 formas y las pruebas detectaron 125.
+- Tanda 7B: 141 pruebas nuevas; se rompió el código a propósito de 180 formas y las pruebas detectaron 178 (las otras dos no cambian nada que se pueda observar).
+- El paquete compilado sale ahora repartido en más archivos: lo que comparten las distintas entradas va una sola vez.
 
 ## [1.2.0] - 2026-12-02
 
