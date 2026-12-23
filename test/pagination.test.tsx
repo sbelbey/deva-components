@@ -215,9 +215,9 @@ describe('Pagination: resumen «1–25 de 130»', () => {
     expect(screen.getByText('126–130 de 130')).toBeInTheDocument();
   });
 
-  it('total cero: «0 de 0»', () => {
+  it('total cero: «Sin resultados»', () => {
     render(<Pagination page={1} pageCount={0} pageSize={25} total={0} onChange={vi.fn()} />);
-    expect(screen.getByText('0 de 0')).toBeInTheDocument();
+    expect(screen.getByText('Sin resultados')).toBeInTheDocument();
   });
 
   it('un solo resultado: «1–1 de 1»', () => {

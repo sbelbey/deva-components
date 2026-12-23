@@ -16,6 +16,24 @@
   - `parseLocaleNumber` y `formatLocaleNumber` (nuevos): una sola forma de leer y escribir números para todas las aplicaciones («1.785» es mil setecientos ochenta y cinco; «785.16» tiene decimales).
   - `RadioGroup` (una opción entre varias, también como tarjetas), `FieldGroup` (título para un grupo de campos), `ToggleGroup` (varias opciones a la vez) y `ToggleButton` (botón de encendido y apagado), nuevos.
   - `SegmentedControl` suma íconos, opciones deshabilitadas, un alto de 44 píxeles, ancho completo, ayuda y error.
+- Tanda 5B de DEVA-235 (DEVA-940), el kit de las pantallas de lista:
+  - `PageHeader` (nuevo): la cabecera de una pantalla, con volver, una insignia al lado del título y una versión con menos margen.
+  - `Section` (nuevo): el recuadro de un formulario o de un bloque de trabajo, con título, explicación y botones.
+  - `FilterToolbar` ahora funciona sin buscador, admite botones propios («Buscar») y la app puede recordar si los filtros estaban abiertos.
+  - `FilterBar` (nuevo): la barra donde los filtros son la consulta (Estadísticas, Facturación). Con Enter en cualquier campo se consulta, y un error debajo de un campo no mueve a los demás.
+  - `ErrorState` (nuevo): «no se pudo cargar», con «Reintentar».
+  - `DetailDrawer`, `DetailHeader`, `DetailSection` y `DetailList` (nuevos): la ficha lateral. Puede quedar abierta mientras se sigue usando la lista, pasar a la ficha anterior o siguiente y cerrarse con Escape volviendo a la fila.
+  - `Pagination` suma «Primera» y «Última página», elegir cuántas filas se ven, el caso en que no se sabe el total («1–25 de más de 25») y la versión simple de las tablas. Sin resultados dice «Sin resultados».
+  - `Tabs` suma íconos y contadores (el cero no se muestra) y puede usarse sin contenido propio.
+  - En la tabla: los números sueltos ya no salen más grandes que el resto, la casilla y los estados con ícono quedan centrados, la barra de selección dice «Selección: 3» (o lo que la app quiera, por ejemplo «3 pacientes»), la app puede recordar cuántas filas se eligieron y la fila ya no crece al editar una celda.
+  - Dos íconos nuevos (primera y última página).
+  - 123 pruebas nuevas; se rompió el código a propósito de 221 formas y las pruebas las detectan todas.
+- Tanda 5A de DEVA-235 (DEVA-939), la tabla:
+  - `DataTable` ahora puede reemplazar las grillas y las tablas de DEVA: se ordena por columna (en español, sin importar acentos, con los vacíos al final), se marcan filas (también un tramo con Mayús) con una barra de acciones, pagina sola, muestra totales al pie, filas que se abren, fila resaltada y con fondo de aviso, renglones de carga, error con «Reintentar», cabecera fija cuando tiene un alto máximo y una sombra cuando hay más hacia un costado.
+  - La fila se abre con clic o Enter, pero ya no cuando se toca un botón, un link o un campo de adentro, ni cuando se está seleccionando texto para copiarlo. Con el teclado la tabla es una sola parada de Tab y las filas se recorren con las flechas.
+  - `RowActions` (nuevo): los botones de la derecha de cada fila.
+  - `EditableCell` (nuevo): editar un valor en la misma celda. Si al guardar falla, vuelve al valor anterior y dice por qué.
+  - 155 pruebas nuevas; se rompió el código a propósito de 304 formas y las pruebas las detectan todas.
 - Tanda 4A de DEVA-235 (DEVA-935), piezas chicas de presentación y la ventanita:
   - `Divider` (nuevo): línea divisoria, sola, parada o con un texto en el medio; también hace de título de sección de un formulario.
   - `ProgressBar` (nuevo): barra de avance con o sin porcentaje conocido.

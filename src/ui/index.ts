@@ -26,7 +26,9 @@ export {
   ErrorIcon,
   EyeIcon,
   FilterIcon,
+  FirstPageIcon,
   InfoIcon,
+  LastPageIcon,
   LockIcon,
   MinusIcon,
   MoreIcon,
@@ -77,7 +79,19 @@ export type { AuthLayoutProps } from './components/AuthLayout';
 export { BrandLockup } from './components/BrandLockup';
 export type { BrandLockupProps } from './components/BrandLockup';
 export { Cell, DataTable } from './components/DataTable';
-export type { DataTableColumn, DataTableProps } from './components/DataTable';
+export type {
+  DataTableColumn,
+  DataTableDensity,
+  DataTablePagination,
+  DataTableProps,
+  DataTableSelection,
+  DataTableSort,
+  DataTableTone,
+} from './components/DataTable';
+export { RowActions } from './components/RowActions';
+export type { RowActionsProps } from './components/RowActions';
+export { EditableCell } from './components/EditableCell';
+export type { EditableCellProps } from './components/EditableCell';
 export { FilterToolbar } from './components/FilterToolbar';
 export type { FilterToolbarProps } from './components/FilterToolbar';
 export { ListPage } from './components/ListPage';
@@ -233,6 +247,24 @@ export type { StepperProps, StepperStep } from './components/Stepper';
 export { Banner } from './components/Banner';
 export type { BannerProps } from './components/Banner';
 
+// Kit de listados: cabecera, superficies, barra de consulta, error y ficha lateral.
+export { PageHeader } from './components/PageHeader';
+export type { PageHeaderBackLink, PageHeaderProps } from './components/PageHeader';
+export { Section } from './components/Section';
+export type { SectionProps } from './components/Section';
+export { FilterBar } from './components/FilterBar';
+export type { FilterBarProps } from './components/FilterBar';
+export { ErrorState } from './components/ErrorState';
+export type { ErrorStateProps } from './components/ErrorState';
+export { DetailDrawer } from './components/DetailDrawer';
+export type { DetailDrawerProps } from './components/DetailDrawer';
+export { DetailHeader } from './components/DetailHeader';
+export type { DetailHeaderProps } from './components/DetailHeader';
+export { DetailSection } from './components/DetailSection';
+export type { DetailSectionProps } from './components/DetailSection';
+export { DetailList } from './components/DetailList';
+export type { DetailItem, DetailListProps } from './components/DetailList';
+
 // Navegación y marco de la aplicación (sin router).
 export type { NavEntry, NavGroup, NavItem, NavLinkProps, RenderLink } from './components/navigation/navItems';
 export { SideNav } from './components/navigation/SideNav';
@@ -247,7 +279,7 @@ export { UserBadge, userLabel } from './components/navigation/UserBadge';
 export type { UserBadgeProps } from './components/navigation/UserBadge';
 export { AppShell } from './components/navigation/AppShell';
 export type { AppShellProps } from './components/navigation/AppShell';
-export { FirstPageIcon, MenuIcon } from './primitives/icons';
+export { MenuIcon } from './primitives/icons';
 
 // Paleta de categorías y calendario de eventos.
 export {

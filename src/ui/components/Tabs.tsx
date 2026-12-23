@@ -1,4 +1,5 @@
 import {
+  Children,
   createContext,
   useContext,
   useId,
@@ -9,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Badge } from '../primitives/Badge';
+import { CounterBadge } from '../primitives/CounterBadge';
 import { cx } from '../primitives/cx';
 import { firstEnabled, lastEnabled, nextEnabled } from '../primitives/listNav';
 import { BOXED_ITEM, BOXED_LIST } from './navigation/boxed';
@@ -21,6 +23,8 @@ export interface TabItem {
   icon?: ReactNode;
   /** Insignia al lado del nombre (por ejemplo la cantidad de pendientes). El cero se muestra, salvo con `boxed`. */
   badge?: ReactNode;
+  /** Contador de pendientes; con 0 no se ve. */
+  count?: number;
 }
 
 export interface TabsProps {
@@ -105,6 +109,8 @@ export function Tabs({
   const boxed = variant === 'boxed';
   const disabledFlags = tabs.map((tab) => Boolean(tab.disabled));
   const selected = tabs.find((tab) => tab.id === value);
+  // Sin paneles (una lista filtrada por la pestaña) no hay a qué apuntar.
+  const hasPanels = Boolean(renderPanel) || Children.count(children) > 0;
 
   // Sólo una pestaña entra en el orden del Tab: la que tiene el foco, si no la elegida y, si no, la primera habilitada.
   const focusedTab = tabs.find((tab) => tab.id === focusedId && !tab.disabled);
@@ -192,7 +198,7 @@ export function Tabs({
                 type="button"
                 role="tab"
                 aria-selected={isSelected}
-                aria-controls={panelId(tab.id)}
+                aria-controls={hasPanels ? panelId(tab.id) : undefined}
                 tabIndex={stopTab?.id === tab.id ? 0 : -1}
                 disabled={tab.disabled}
                 onFocus={() => setFocusedId(tab.id)}
@@ -216,6 +222,7 @@ export function Tabs({
                   </span>
                 )}
                 <span className={boxed ? 'min-w-0 flex-1' : undefined}>{tab.label}</span>
+                <CounterBadge count={tab.count} tone="warn" />
                 {tab.badge !== undefined &&
                   tab.badge !== null &&
                   tab.badge !== false &&

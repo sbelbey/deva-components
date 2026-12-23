@@ -20,6 +20,22 @@ function Icon({ children, ...props }: IconProps) {
   );
 }
 
+export function FirstPageIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 5v14M18 6l-6 6 6 6" />
+    </Icon>
+  );
+}
+
+export function LastPageIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M18 5v14M6 6l6 6-6 6" />
+    </Icon>
+  );
+}
+
 export function EyeIcon({ off, ...props }: IconProps & { off?: boolean }) {
   return (
     <Icon {...props}>
@@ -269,14 +285,6 @@ export function MenuIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M4 6h16M4 12h16M4 18h16" />
-    </Icon>
-  );
-}
-
-export function FirstPageIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M6 5v14M18 6l-6 6 6 6" />
     </Icon>
   );
 }

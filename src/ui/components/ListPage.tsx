@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PageHeader } from './PageHeader';
 
 export interface ListPageProps {
   title: string;
@@ -16,13 +17,7 @@ export interface ListPageProps {
 export function ListPage({ title, subtitle, actions, children }: ListPageProps) {
   return (
     <div className="min-h-full bg-deva-bg px-4 py-4 font-deva text-deva-ink md:px-8 md:py-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[1.75rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-deva-ink-soft">{subtitle}</p>}
-        </div>
-        {actions}
-      </header>
+      <PageHeader title={title} subtitle={subtitle} actions={actions} />
       {children}
     </div>
   );
