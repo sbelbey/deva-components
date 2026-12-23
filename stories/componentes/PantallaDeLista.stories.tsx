@@ -5,7 +5,7 @@ import {
   Button,
   Cell,
   DataTable,
-  DatePicker,
+  DateRangeField,
   DetailDrawer,
   DetailList,
   DetailSection,
@@ -265,16 +265,16 @@ function StatisticsScreen() {
           </Button>
         }
       >
-        <DatePicker label="Desde" size="sm" className="w-44" outputFormat="date" value={from} onChange={setFrom} />
-        <DatePicker
-          label="Hasta"
+        <DateRangeField
+          label="Período"
+          hideLabel
           size="sm"
-          className="w-44"
-          outputFormat="date"
-          value={to}
-          onChange={setTo}
-          error={inverted}
-          helperText={inverted ? 'Es anterior a «Desde»' : undefined}
+          className="w-100"
+          value={{ from, to }}
+          onChange={(range) => {
+            setFrom(range.from);
+            setTo(range.to);
+          }}
         />
         <Select
           label="Obra social"

@@ -101,7 +101,10 @@ export function Sheet({
             </button>
           )}
         </header>
-        <div data-testid="sheet-body" className="flex-1 overflow-y-auto px-6 py-2 text-sm">
+        <div
+          data-testid="sheet-body"
+          className={cx('flex-1 overflow-y-auto px-6 text-sm', footer ? 'py-2' : 'pt-2 pb-6')}
+        >
           {children}
         </div>
         {footer && (

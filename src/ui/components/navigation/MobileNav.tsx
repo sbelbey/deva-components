@@ -39,8 +39,7 @@ export function MobileNav({
 }: MobileNavProps) {
   const baseId = useId();
   const slot = (content: NavSlot) => (typeof content === 'function' ? content({ collapsed: false }) : content);
-  // El panel se abre donde estaba la hamburguesa: el segundo clic de un doble clic no puede elegir nada, ni cerrarlo
-  // si cae en el fondo porque el panel todavía está entrando.
+  // El panel se abre donde estaba la hamburguesa: el segundo clic de un doble clic no puede elegir nada.
   const ignoreSecondClick = (event: MouseEvent) => {
     if (event.detail <= 1) return;
     event.preventDefault();

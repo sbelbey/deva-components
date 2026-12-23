@@ -100,8 +100,10 @@ export function useModalBehavior({
       downOnBackdrop.current = event.target === event.currentTarget;
     },
     onClick: (event: MouseEvent<HTMLElement>) => {
-      // Seleccionar texto adentro y soltar en el fondo no es cerrar.
-      if (event.target === event.currentTarget && downOnBackdrop.current && dismissible) onClose('backdrop');
+      // Seleccionar texto adentro y soltar en el fondo no es cerrar. El segundo clic de un doble clic tampoco: el
+      // primero fue el que abrió.
+      const onBackdrop = event.target === event.currentTarget && downOnBackdrop.current;
+      if (onBackdrop && event.detail <= 1 && dismissible) onClose('backdrop');
       downOnBackdrop.current = false;
     },
   };

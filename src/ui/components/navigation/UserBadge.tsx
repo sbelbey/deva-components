@@ -1,4 +1,4 @@
-import { forwardRef, type HTMLAttributes } from 'react';
+import { forwardRef, useCallback, useRef, type HTMLAttributes, type MutableRefObject, type Ref } from 'react';
 import { Avatar } from '../../primitives/Avatar';
 import { cx } from '../../primitives/cx';
 import { ChevronDownIcon } from '../../primitives/icons';
@@ -52,11 +52,25 @@ const TONES = {
   },
 } as const;
 
+function setRef<T>(ref: Ref<T> | undefined, node: T | null) {
+  if (typeof ref === 'function') ref(node);
+  else if (ref) (ref as MutableRefObject<T | null>).current = node;
+}
+
 /** Quién está usando la aplicación: en una PC compartida del laboratorio tiene que estar siempre a la vista. */
 export const UserBadge = forwardRef<HTMLElement, UserBadgeProps>(function UserBadge(
   { name, role, src, onClick, menu, tone = 'bar', compact = false, className, ...rest },
   ref,
 ) {
+  // Con menú el botón lleva dos `ref`: la del menú y la de la app. Estable, para no soltarlas en cada dibujo.
+  const menuRef = useRef<Ref<HTMLButtonElement>>();
+  const buttonRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      setRef(menuRef.current, node);
+      setRef(ref, node);
+    },
+    [ref],
+  );
   const label = role ? `Sesión de ${name}, ${role}` : `Sesión de ${name}`;
   const look = TONES[tone];
   const interactive = !!menu || !!onClick;
@@ -97,13 +111,16 @@ export const UserBadge = forwardRef<HTMLElement, UserBadgeProps>(function UserBa
       <Menu
         items={menu}
         align="end"
-        renderTrigger={(trigger) => (
-          <Tooltip content={tip} decorative>
-            <button {...common} {...trigger} type="button">
-              {content}
-            </button>
-          </Tooltip>
-        )}
+        renderTrigger={(trigger) => {
+          menuRef.current = trigger.ref;
+          return (
+            <Tooltip content={tip} decorative>
+              <button {...common} {...trigger} ref={buttonRef} type="button">
+                {content}
+              </button>
+            </Tooltip>
+          );
+        }}
       />
     );
   }
