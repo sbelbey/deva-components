@@ -72,12 +72,13 @@ export function SegmentedControl<T extends string>({
                 if (!selected) onChange(option.value);
               }}
               className={cx(
-                'inline-flex items-center justify-center gap-1.5 rounded-lg text-sm disabled:cursor-not-allowed',
+                // El mismo grosor en todas: si cambiara al elegir, los botones se correrían.
+                'inline-flex items-center justify-center gap-1.5 rounded-lg text-sm font-medium disabled:cursor-not-allowed',
                 SIZES[size],
                 pressableClasses(false),
                 selected
-                  ? 'bg-deva-surface font-semibold text-deva-ink shadow-deva-sm'
-                  : 'font-medium text-deva-ink-soft not-disabled:hover:text-deva-ink',
+                  ? 'bg-deva-surface text-deva-ink shadow-deva-sm'
+                  : 'text-deva-ink-soft not-disabled:hover:text-deva-ink',
               )}
             >
               {option.icon && (

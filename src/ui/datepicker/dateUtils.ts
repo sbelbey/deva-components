@@ -17,7 +17,7 @@ export interface Parts {
 export const MIN_YEAR = 1900;
 export const MAX_YEAR = 2099;
 
-const pad = (value: number, size = 2) => String(value).padStart(size, '0');
+export const pad = (value: number, size = 2) => String(value).padStart(size, '0');
 
 export const emptyParts = (): Parts => ({ day: '', month: '', year: '' });
 
@@ -71,6 +71,17 @@ export function composeParts(parts: Parts): Ymd | null {
   return result;
 }
 
+/**
+ * Qué le falta a lo escrito para ser una fecha, o `null` si ya lo es o si no hay nada. Con las tres partes escritas es
+ * una fecha que no existe (31/02, año fuera de 1900–2099); un año de menos de cuatro cifras (llega con ceros
+ * adelante) o un día o mes en «00» cuentan como a medio escribir.
+ */
+export function incompleteDate(parts: Parts): string | null {
+  if (composeParts(parts) || !(parts.day || parts.month || parts.year)) return null;
+  const written = Number(parts.day) >= 1 && Number(parts.month) >= 1 && Number(parts.year) >= 1000;
+  return written ? 'Esa fecha no existe' : 'La fecha está incompleta';
+}
+
 export interface TypeResult {
   parts: Parts;
   /** Dígitos escritos desde que se entró a la parte (para saber si es el primero o el segundo). */
@@ -80,29 +91,31 @@ export interface TypeResult {
 }
 
 /**
- * Escribir un dígito en una parte, como el campo de fecha de MUI:
- * - día y mes: un primer dígito que no puede ser el comienzo de dos (día > 3,
- *   mes > 1) completa la parte; si no, espera el segundo. Si juntos no forman un
- *   número válido (35, 13) se arranca de nuevo con el último dígito.
- * - año: cuatro dígitos.
+ * Un dígito en una parte de dos cifras. Si el primero no puede ser el comienzo de dos (4 en un día, 3 en una hora)
+ * completa la parte; si juntos no forman un número válido (35, 24 h) se arranca de nuevo con el último.
+ */
+export function typeNumber(buffer: string, digit: string, max: number, min = 0) {
+  let combined = (/^\d*$/.test(buffer) ? buffer : '') + digit;
+  if (combined.length === 2 && (Number(combined) > max || Number(combined) < min)) combined = digit;
+  const done = combined.length === 2 || Number(combined) > Math.floor(max / 10);
+  return { value: pad(Number(combined)), buffer: done ? '' : combined, advance: done };
+}
+
+/** El año son cuatro dígitos; un quinto arranca de nuevo. */
+export function typeYear(buffer: string, digit: string) {
+  const next = (/^\d{4,}$/.test(buffer) || !/^\d*$/.test(buffer) ? '' : buffer) + digit;
+  return { value: next.padStart(4, '0'), buffer: next, advance: next.length === 4 };
+}
+
+/**
+ * Escribir un dígito en una parte de la fecha, como el campo de fecha de MUI:
+ * día y mes de a dos dígitos (ver `typeNumber`), año de cuatro.
  */
 export function typeDigit(parts: Parts, section: Section, buffer: string, digit: string): TypeResult {
   if (!/^\d$/.test(digit)) return { parts, buffer, advance: false };
-
-  if (section === 'year') {
-    const next = buffer.length >= 4 ? digit : buffer + digit;
-    return { parts: { ...parts, year: next.padStart(4, '0') }, buffer: next, advance: next.length === 4 };
-  }
-
-  const max = section === 'day' ? 31 : 12;
-  const firstLimit = section === 'day' ? 3 : 1;
-  let combined = buffer + digit;
-  if (combined.length === 2 && Number(combined) > max) combined = digit;
-  if (combined.length === 2 && Number(combined) < 1) combined = digit;
-
-  const done = combined.length === 2 || Number(combined) > firstLimit;
-  const value = pad(Number(combined));
-  return { parts: { ...parts, [section]: value }, buffer: done ? '' : combined, advance: done };
+  const result =
+    section === 'year' ? typeYear(buffer, digit) : typeNumber(buffer, digit, section === 'day' ? 31 : 12, 1);
+  return { parts: { ...parts, [section]: result.value }, buffer: result.buffer, advance: result.advance };
 }
 
 /** Flecha arriba (+1) o abajo (-1) sobre una parte: da la vuelta; una parte vacía arranca en la de hoy. */
@@ -174,3 +187,89 @@ export const MONTH_NAMES = [
 /** Lunes a domingo. */
 export const WEEKDAY_INITIALS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 export const WEEKDAY_NAMES = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+
+/** El último día del mes si el pedido no existe (31 → febrero). */
+export function clampDay(year: number, month: number, day: number): Ymd {
+  return { y: year, m: month, d: Math.min(day, daysInMonth(year, month)) };
+}
+
+/** Mete un día entre dos límites (cualquiera puede faltar). */
+export function clampYmd(day: Ymd, min: Ymd | null, max: Ymd | null): Ymd {
+  if (min && ymdKey(day) < ymdKey(min)) return min;
+  if (max && ymdKey(day) > ymdKey(max)) return max;
+  return day;
+}
+
+/** Lo que se puede pegar: `22/12/2026` (también con guiones, puntos o año de dos cifras) y `2026-12-22`. */
+export function parsePastedDate(text: string): Ymd | null {
+  const clean = text.trim();
+  const iso = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(clean);
+  const local = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{4}|\d{2})$/.exec(clean);
+  if (!iso && !local) return null;
+  const [y, m, d] = iso ? [iso[1], iso[2], iso[3]] : [local![4], local![3], local![1]];
+  let year = Number(y);
+  if (y.length === 2) year += year + 2000 > today().y + 10 ? 1900 : 2000;
+  return composeParts({ day: d, month: m, year: String(year) });
+}
+
+export interface DateLimits {
+  /** `YYYY-MM-DD` o ISO. */
+  minDate?: string;
+  maxDate?: string;
+  disablePast?: boolean;
+  disableFuture?: boolean;
+  /** Recibe `YYYY-MM-DD`. */
+  isDateDisabled?: (date: string) => boolean;
+}
+
+/** El primer y el último día posibles: con varios límites vale el más estricto. */
+export function dateBounds({ minDate, maxDate, disablePast, disableFuture }: DateLimits) {
+  const now = today();
+  let min = parseValue(minDate);
+  let max = parseValue(maxDate);
+  if (disablePast && (!min || ymdKey(min) <= ymdKey(now))) min = now;
+  if (disableFuture && (!max || ymdKey(max) >= ymdKey(now))) max = now;
+  return { min, max };
+}
+
+const shortDate = (day: Ymd) => `${pad(day.d)}-${pad(day.m)}-${day.y}`;
+
+/** Por qué una fecha no se puede usar, o `null` si se puede (o si todavía no es una fecha). */
+export function dateError(date: string | null | undefined, limits: DateLimits): string | null {
+  const day = parseValue(date);
+  if (!day) return null;
+  const { min, max } = dateBounds(limits);
+  const now = today();
+  if (min && ymdKey(day) < ymdKey(min)) {
+    return limits.disablePast && sameDay(min, now)
+      ? 'Tiene que ser desde hoy'
+      : `Tiene que ser desde el ${shortDate(min)}`;
+  }
+  if (max && ymdKey(day) > ymdKey(max)) {
+    return limits.disableFuture && sameDay(max, now)
+      ? 'Tiene que ser hasta hoy'
+      : `Tiene que ser hasta el ${shortDate(max)}`;
+  }
+  return limits.isDateDisabled?.(formatOutput(day, 'date')) ? 'Ese día no se puede elegir' : null;
+}
+
+/** Días de calendario entre dos fechas, en UTC: no depende del cambio de hora de ningún país. */
+const dayNumber = (day: Ymd) => Date.UTC(day.y, day.m - 1, day.d) / 86400000;
+
+/**
+ * Por qué un rango de fechas no sirve, o `null` (también con una punta vacía). `maxDays` cuenta los dos extremos.
+ * Los textos son los de la caja de DEVA.
+ */
+export function dateRangeError(
+  from: string | null | undefined,
+  to: string | null | undefined,
+  { maxDays }: { maxDays?: number } = {},
+): string | null {
+  const first = parseValue(from);
+  const last = parseValue(to);
+  if (!first || !last) return null;
+  const days = dayNumber(last) - dayNumber(first) + 1;
+  if (days < 1) return 'La fecha «hasta» es anterior a «desde»';
+  if (maxDays && days > maxDays) return `El rango puede ser de hasta ${maxDays} ${maxDays === 1 ? 'día' : 'días'}.`;
+  return null;
+}

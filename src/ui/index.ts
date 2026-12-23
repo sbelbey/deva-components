@@ -125,7 +125,26 @@ export type { WorksheetAutocompleteProps, WorksheetEnterTools } from './autocomp
 export { DatePicker } from './datepicker/DatePicker';
 export type { DatePickerProps } from './datepicker/DatePicker';
 export { Calendar } from './datepicker/Calendar';
-export type { CalendarProps } from './datepicker/Calendar';
+export type { CalendarProps, Holiday } from './datepicker/Calendar';
+export { dateError, dateRangeError } from './datepicker/dateUtils';
+export type { DateLimits, Ymd } from './datepicker/dateUtils';
+export { DateRangeField } from './datepicker/DateRangeField';
+export type { DateRangeFieldProps, DateRangeValue } from './datepicker/DateRangeField';
+export type { RangePreset } from './datepicker/RangeGroup';
+
+// Hora y mes: se escriben por partes, como la fecha.
+export { TimeField } from './datepicker/TimeField';
+export type { TimeFieldProps } from './datepicker/TimeField';
+export { TimeRangeField } from './datepicker/TimeRangeField';
+export type { TimeRangeFieldProps, TimeRangeValue } from './datepicker/TimeRangeField';
+export { timeError, timeRangeInfo } from './datepicker/timeUtils';
+export type { TimeLimits } from './datepicker/timeUtils';
+export { MonthField } from './datepicker/MonthField';
+export type { MonthFieldProps } from './datepicker/MonthField';
+export { MonthRangeField } from './datepicker/MonthRangeField';
+export type { MonthRangeFieldProps, MonthRangeValue } from './datepicker/MonthRangeField';
+export { monthError, monthRangeError } from './datepicker/monthUtils';
+export type { MonthLimits } from './datepicker/monthUtils';
 
 // Autocompletes múltiples (varios valores, con chips).
 export {
@@ -245,3 +264,19 @@ export { DetailSection } from './components/DetailSection';
 export type { DetailSectionProps } from './components/DetailSection';
 export { DetailList } from './components/DetailList';
 export type { DetailItem, DetailListProps } from './components/DetailList';
+
+// Navegación y marco de la aplicación (sin router).
+export type { NavEntry, NavGroup, NavItem, NavLinkProps, RenderLink } from './components/navigation/navItems';
+export { SideNav } from './components/navigation/SideNav';
+export type { NavSlot, SideNavProps } from './components/navigation/SideNav';
+export { MobileNav } from './components/navigation/MobileNav';
+export type { MobileNavProps } from './components/navigation/MobileNav';
+export { NavTabs } from './components/navigation/NavTabs';
+export type { NavTabsProps } from './components/navigation/NavTabs';
+export { TopBar, TopBarButton } from './components/navigation/TopBar';
+export type { TopBarButtonProps, TopBarProps } from './components/navigation/TopBar';
+export { UserBadge, userLabel } from './components/navigation/UserBadge';
+export type { UserBadgeProps } from './components/navigation/UserBadge';
+export { AppShell } from './components/navigation/AppShell';
+export type { AppShellProps } from './components/navigation/AppShell';
+export { MenuIcon } from './primitives/icons';

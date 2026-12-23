@@ -55,6 +55,21 @@
   - `Stepper` (nuevo): en qué paso se está; en pantalla angosta queda «Paso 2 de 4».
   - `Banner` (nuevo): avisos de toda la aplicación (licencia vencida, descarga de una actualización), siempre por debajo de las ventanas de diálogo.
   - 161 pruebas nuevas; se rompió el código a propósito de 361 formas y las pruebas las detectaron todas.
+- Tanda 6 de DEVA-235 (DEVA-941), el marco de las aplicaciones (menús, barras y secciones):
+  - `SideNav` (nuevo): el menú lateral de DEVA y de Nexus. Se despliega al pasar el mouse y ahora también al entrar con la tecla Tab (Escape lo cierra), se puede fijar, tiene grupos, avisos, menú de clic derecho y marca la pantalla en la que se está.
+  - `TopBar` y `TopBarButton` (nuevos): la barra azul de arriba. `UserBadge` (nuevo): quién está usando la computadora, con su menú.
+  - `MobileNav` (nuevo): el mismo menú en el celular. `NavTabs` (nuevo): las secciones en fila, como la segunda barra del portal; en el celular pueden quedar sólo los íconos sin perder el nombre.
+  - `AppShell` (nuevo): arma la pantalla entera, con «Saltar al contenido» para quien usa el teclado.
+  - `Tabs` suma el aspecto con recuadro de Configuraciones y Facturación (`variant="boxed"`), con ícono y contador.
+  - Dos íconos nuevos.
+  - 112 pruebas nuevas; se rompió el código a propósito de 190 formas y las pruebas las detectaron todas.
+- Tanda 3C de DEVA-235 (DEVA-937), fechas, horas y meses:
+  - El selector de fecha admite fecha mínima y máxima, días que no se pueden elegir, feriados (un punto en el día y la lista del mes), pegar la fecha entera, copiarla con Ctrl+C y un botón para borrarla. Una fecha fuera de rango se marca, con su motivo, recién al salir del campo. También se marca si quedó incompleta o no existe (31 de febrero), igual que la hora y el mes.
+  - `DateRangeField` (nuevo): «Desde» y «Hasta», con el período sombreado en el calendario, un solo mensaje de error y atajos opcionales («Hoy», «Este mes»).
+  - `TimeField` y `TimeRangeField` (nuevos): hora de 24 horas que se escribe o se elige en un reloj, turnos que cruzan la medianoche y cuánto duran.
+  - `MonthField` y `MonthRangeField` (nuevos): el mes a la vista con su nombre, escrito o elegido entre los doce.
+  - En el celular, un toque en cualquier parte de un campo de fecha, hora o mes abre su ventanita (el teclado del teléfono no aparece en estos campos).
+  - `dateError`, `dateRangeError`, `timeError`, `timeRangeInfo`, `monthError` y `monthRangeError` (nuevos): las mismas reglas y textos para que el formulario valide.
 
 ### Cambiado
 - El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.
@@ -62,6 +77,8 @@
 - `Menu` se ubica igual que las ventanitas: si no entra ni arriba ni abajo del botón, se abre a su costado, sin taparlo (y si tampoco entra ahí, se corre hasta entrar entero) en lugar de quedar recortado con scroll. El segundo clic de un doble clic no ejecuta ninguna acción. Sus acciones son un poco más bajas (32 píxeles).
 - `compact` en los campos queda obsoleto (es `size="sm" hideLabel`). En los autocompletes, `size="sm"` pasa a mostrar la etiqueta.
 - `PasswordInput` se ve como los demás campos (borde visible, 40 píxeles sin etiqueta) y ahora admite etiqueta flotante.
+- En el calendario, los días que no se pueden elegir ahora reciben el foco (siguen sin poder elegirse).
+- El día, el mes y el año de una fecha quedan parejos respecto de sus guiones.
 
 ### Corregido
 - La etiqueta de los campos (texto, área de texto, lista, fecha y selección múltiple) ya no deja un rectángulo blanco al subir al borde, ni sobre el fondo de la página ni sobre una tarjeta (DEVA-934).
@@ -78,12 +95,18 @@
 - Un campo con error tiene la etiqueta gris también al escribir en él, y el texto del error se anuncia a los lectores de pantalla (DEVA-936).
 - La selección múltiple deja aire entre la etiqueta y las opciones elegidas, ya no encima el texto de ejemplo con la etiqueta y, dentro de un bloque deshabilitado, no muestra la cruz para quitar.
 - Las casillas e interruptores dentro de un bloque deshabilitado se ven apagados.
+- En el calendario, pasar de mes con el teclado desde un 31 va al último día del mes vecino; antes saltaba de mes o se quedaba en el mismo (DEVA-937).
+- En un mes con todos los días apagados ya no se pierde el foco: las flechas y Escape siguen andando.
+- Al elegir un año de la lista el foco vuelve al calendario, y la lista se recorre con las flechas en vez de con 200 pulsaciones de Tab.
+- Dentro de un bloque deshabilitado, las partes de una fecha ya no aceptan teclado.
+- Al elegir otra opción en `SegmentedControl`, los botones ya no se corren.
 
 ### Interno
 - Las pruebas fallan solas si dos estilos se pisan en el mismo elemento. Se quitaron los que sobraban sin cambiar cómo se ve cada pieza.
 - El catálogo usa la tipografía Inter, como las aplicaciones.
 - 114 pruebas nuevas; se rompió el código a propósito de 119 formas y las pruebas detectaron 118 (la restante no cambia nada que se pueda observar con los estilos actuales).
 - Tanda 3B: 249 pruebas nuevas; se rompió el código a propósito de 248 formas y las pruebas detectaron 246 (las otras dos no cambian nada que se pueda observar).
+- Tanda 3C: 255 pruebas nuevas; se rompió el código a propósito de 317 formas y las pruebas detectaron 316 (la restante no cambiaba nada que se pueda observar).
 
 ## [1.2.0] - 2026-12-02
 
