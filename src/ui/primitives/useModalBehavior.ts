@@ -24,7 +24,7 @@ function unlockScroll() {
   if (scrollLocks === 0) document.body.style.overflow = previousOverflow;
 }
 
-const focusables = (root: HTMLElement) =>
+export const focusables = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((node) => !node.hasAttribute('hidden'));
 
 /**

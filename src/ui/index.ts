@@ -11,6 +11,7 @@ export { ColorModeSwitch } from './primitives/ColorModeSwitch';
 export type { ColorMode, ColorModeSwitchProps } from './primitives/ColorModeSwitch';
 export {
   ArrowLeftIcon,
+  BellIcon,
   CalendarIcon,
   CheckCircleIcon,
   CheckIcon,
@@ -165,3 +166,23 @@ export { Menu } from './components/Menu';
 export type { MenuEntry, MenuItem, MenuProps } from './components/Menu';
 export { Pagination } from './components/Pagination';
 export type { PaginationProps } from './components/Pagination';
+
+// Separadores, avance, cuentas, personas, teclas y carga.
+export { Divider } from './primitives/Divider';
+export type { DividerProps } from './primitives/Divider';
+export { ProgressBar } from './primitives/ProgressBar';
+export type { ProgressBarProps } from './primitives/ProgressBar';
+export { CounterBadge } from './primitives/CounterBadge';
+export type { CounterBadgeProps } from './primitives/CounterBadge';
+export { Avatar } from './primitives/Avatar';
+export type { AvatarProps } from './primitives/Avatar';
+export { Kbd } from './primitives/Kbd';
+export type { KbdProps } from './primitives/Kbd';
+export { DevaLoader } from './primitives/DevaLoader';
+export type { DevaLoaderProps } from './primitives/DevaLoader';
+export { LoadingOverlay } from './primitives/LoadingOverlay';
+export type { LoadingOverlayProps } from './primitives/LoadingOverlay';
+
+// Ventanita anclada a un botón.
+export { Popover, usePopover } from './primitives/Popover';
+export type { PopoverCloseReason, PopoverProps } from './primitives/Popover';
