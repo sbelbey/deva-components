@@ -26,12 +26,21 @@
   - `Popover` (nuevo): ventanita que se abre desde un botón, como la de la campanita de comunicados. Se cierra con Escape, con un clic afuera o al salir con la tecla Tab.
   - Un ícono nuevo (campanita).
   - 197 pruebas nuevas; se rompió el código a propósito de 270 formas y las pruebas detectaron 268 (las otras dos no cambian nada que se pueda observar).
+- Tanda 3C de DEVA-235 (DEVA-937), fechas, horas y meses:
+  - El selector de fecha admite fecha mínima y máxima, días que no se pueden elegir, feriados (un punto en el día y la lista del mes), pegar la fecha entera, copiarla con Ctrl+C y un botón para borrarla. Una fecha fuera de rango se marca, con su motivo, recién al salir del campo. También se marca si quedó incompleta o no existe (31 de febrero), igual que la hora y el mes.
+  - `DateRangeField` (nuevo): «Desde» y «Hasta», con el período sombreado en el calendario, un solo mensaje de error y atajos opcionales («Hoy», «Este mes»).
+  - `TimeField` y `TimeRangeField` (nuevos): hora de 24 horas que se escribe o se elige en un reloj, turnos que cruzan la medianoche y cuánto duran.
+  - `MonthField` y `MonthRangeField` (nuevos): el mes a la vista con su nombre, escrito o elegido entre los doce.
+  - En el celular, un toque en cualquier parte de un campo de fecha, hora o mes abre su ventanita (el teclado del teléfono no aparece en estos campos).
+  - `dateError`, `dateRangeError`, `timeError`, `timeRangeInfo`, `monthError` y `monthRangeError` (nuevos): las mismas reglas y textos para que el formulario valide.
 
 ### Cambiado
 - El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.
 - `Alert` ahora muestra un ícono (también el error del formulario de ingreso).
 - `compact` en los campos queda obsoleto (es `size="sm" hideLabel`). En los autocompletes, `size="sm"` pasa a mostrar la etiqueta.
 - `PasswordInput` se ve como los demás campos (borde visible, 40 píxeles sin etiqueta) y ahora admite etiqueta flotante.
+- En el calendario, los días que no se pueden elegir ahora reciben el foco (siguen sin poder elegirse).
+- El día, el mes y el año de una fecha quedan parejos respecto de sus guiones.
 
 ### Corregido
 - La etiqueta de los campos (texto, área de texto, lista, fecha y selección múltiple) ya no deja un rectángulo blanco al subir al borde, ni sobre el fondo de la página ni sobre una tarjeta (DEVA-934).
@@ -47,12 +56,18 @@
 - Un campo con error tiene la etiqueta gris también al escribir en él, y el texto del error se anuncia a los lectores de pantalla (DEVA-936).
 - La selección múltiple deja aire entre la etiqueta y las opciones elegidas, ya no encima el texto de ejemplo con la etiqueta y, dentro de un bloque deshabilitado, no muestra la cruz para quitar.
 - Las casillas e interruptores dentro de un bloque deshabilitado se ven apagados.
+- En el calendario, pasar de mes con el teclado desde un 31 va al último día del mes vecino; antes saltaba de mes o se quedaba en el mismo (DEVA-937).
+- En un mes con todos los días apagados ya no se pierde el foco: las flechas y Escape siguen andando.
+- Al elegir un año de la lista el foco vuelve al calendario, y la lista se recorre con las flechas en vez de con 200 pulsaciones de Tab.
+- Dentro de un bloque deshabilitado, las partes de una fecha ya no aceptan teclado.
+- Al elegir otra opción en `SegmentedControl`, los botones ya no se corren.
 
 ### Interno
 - Las pruebas fallan solas si dos estilos se pisan en el mismo elemento. Se quitaron los que sobraban sin cambiar cómo se ve cada pieza.
 - El catálogo usa la tipografía Inter, como las aplicaciones.
 - 114 pruebas nuevas; se rompió el código a propósito de 119 formas y las pruebas detectaron 118 (la restante no cambia nada que se pueda observar con los estilos actuales).
 - Tanda 3B: 249 pruebas nuevas; se rompió el código a propósito de 248 formas y las pruebas detectaron 246 (las otras dos no cambian nada que se pueda observar).
+- Tanda 3C: 255 pruebas nuevas; se rompió el código a propósito de 317 formas y las pruebas detectaron 316 (la restante no cambiaba nada que se pueda observar).
 
 ## [1.2.0] - 2026-12-02
 

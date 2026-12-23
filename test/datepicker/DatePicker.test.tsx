@@ -187,13 +187,13 @@ describe('DatePicker: calendario', () => {
     const { unmount } = render(<DatePicker label="Fecha" value="" onChange={vi.fn()} disableFuture />);
     fireEvent.click(screen.getByRole('button', { name: 'Elegir fecha' }));
     expect(screen.getByRole('gridcell', { name: label(0) })).toBeEnabled();
-    expect(screen.getByRole('gridcell', { name: label(1) })).toBeDisabled();
+    expect(screen.getByRole('gridcell', { name: label(1) })).toHaveAttribute('aria-disabled', 'true');
     unmount();
 
     render(<DatePicker label="Fecha" value="" onChange={vi.fn()} disablePast />);
     fireEvent.click(screen.getByRole('button', { name: 'Elegir fecha' }));
     expect(screen.getByRole('gridcell', { name: label(0) })).toBeEnabled();
-    expect(screen.getByRole('gridcell', { name: label(-1) })).toBeDisabled();
+    expect(screen.getByRole('gridcell', { name: label(-1) })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('escribir una fecha fuera de rango se acepta igual (la valida el formulario)', () => {
