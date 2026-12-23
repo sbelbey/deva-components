@@ -1,18 +1,39 @@
 // Primitivos: piezas chicas, sin conocer ninguna pantalla.
 export { Alert } from './primitives/Alert';
 export type { AlertProps } from './primitives/Alert';
-export { Button } from './primitives/Button';
-export type { ButtonProps } from './primitives/Button';
+export { Button, buttonClasses } from './primitives/Button';
+export type { ButtonProps, ButtonSize, ButtonStyleOptions, ButtonTone, ButtonVariant } from './primitives/Button';
+export { IconButton } from './primitives/IconButton';
+export type { IconButtonProps } from './primitives/IconButton';
+export { Tooltip } from './primitives/Tooltip';
+export type { TooltipProps } from './primitives/Tooltip';
 export { ColorModeSwitch } from './primitives/ColorModeSwitch';
 export type { ColorMode, ColorModeSwitchProps } from './primitives/ColorModeSwitch';
 export {
+  ArrowLeftIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  CheckIcon,
   ChevronDownIcon,
+  ChevronLeftIcon,
   ChevronRightIcon,
+  ChevronUpIcon,
+  ClockIcon,
   CloseIcon,
+  DownloadIcon,
+  EditIcon,
+  ErrorIcon,
   EyeIcon,
   FilterIcon,
+  InfoIcon,
   LockIcon,
+  MinusIcon,
+  MoreIcon,
+  PlusIcon,
+  PrintIcon,
+  RefreshIcon,
   SearchIcon,
+  TrashIcon,
   UploadIcon,
   UserIcon,
   WarnIcon,

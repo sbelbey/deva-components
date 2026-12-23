@@ -2,6 +2,19 @@
 
 ## [Sin publicar] (1.5.0)
 
+### Agregado
+- Tanda 3A-2 de DEVA-235 (DEVA-934), botones, globitos y avisos:
+  - `Button` suma el estilo con borde (`outline`), los tonos `action`, `neutral`, `warn` e `inherit` (para usarlo sobre un fondo de color), tres tamaños (`sm`, `md`, `lg`), ícono al inicio o al final, y `buttonClasses()` para que un link se vea igual que un botón. Mientras carga ya no cambia de ancho; al apretarlo se achica apenas; deshabilitado o cargando no reacciona al mouse.
+  - `IconButton` (nuevo): botón redondo de un solo ícono, con nombre obligatorio, globito, estado encendido y estado de carga.
+  - `Tooltip` (nuevo): globito de ayuda con mouse o teclado. Con el dedo no aparece.
+  - `Alert` suma el tono `info`, las variantes con borde y llena, título, botón de acción, cruz para cerrar e ícono según el tono.
+  - 17 íconos nuevos.
+  - 163 pruebas nuevas; la verificación por mutación (190 roturas) las detecta todas.
+
+### Cambiado
+- El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.
+- `Alert` ahora muestra un ícono (también el error del formulario de ingreso).
+
 ### Corregido
 - La etiqueta de los campos (texto, área de texto, lista, fecha y selección múltiple) ya no deja un rectángulo blanco al subir al borde, ni sobre el fondo de la página ni sobre una tarjeta (DEVA-934).
 - Un campo deshabilitado se ve apagado entero, etiqueta incluida, también cuando se deshabilita todo un bloque del formulario. El texto de ayuda se sigue leyendo normal.

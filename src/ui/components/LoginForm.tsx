@@ -99,7 +99,7 @@ export function LoginForm({
         {passwordHint && <p className="ml-3.5 text-xs text-deva-ink-soft">{passwordHint}</p>}
       </div>
       {shownError && <Alert>{shownError}</Alert>}
-      <Button type="submit" fullWidth loading={loading ?? submitting} loadingLabel={loadingLabel}>
+      <Button type="submit" size="lg" fullWidth loading={loading ?? submitting} loadingLabel={loadingLabel}>
         {submitLabel}
       </Button>
       {footer}
