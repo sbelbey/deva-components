@@ -37,6 +37,14 @@
   - `Stepper` (nuevo): en qué paso se está; en pantalla angosta queda «Paso 2 de 4».
   - `Banner` (nuevo): avisos de toda la aplicación (licencia vencida, descarga de una actualización), siempre por debajo de las ventanas de diálogo.
   - 161 pruebas nuevas; se rompió el código a propósito de 361 formas y las pruebas las detectaron todas.
+- Tanda 6 de DEVA-235 (DEVA-941), el marco de las aplicaciones (menús, barras y secciones):
+  - `SideNav` (nuevo): el menú lateral de DEVA y de Nexus. Se despliega al pasar el mouse y ahora también al entrar con la tecla Tab (Escape lo cierra), se puede fijar, tiene grupos, avisos, menú de clic derecho y marca la pantalla en la que se está.
+  - `TopBar` y `TopBarButton` (nuevos): la barra azul de arriba. `UserBadge` (nuevo): quién está usando la computadora, con su menú.
+  - `MobileNav` (nuevo): el mismo menú en el celular. `NavTabs` (nuevo): las secciones en fila, como la segunda barra del portal; en el celular pueden quedar sólo los íconos sin perder el nombre.
+  - `AppShell` (nuevo): arma la pantalla entera, con «Saltar al contenido» para quien usa el teclado.
+  - `Tabs` suma el aspecto con recuadro de Configuraciones y Facturación (`variant="boxed"`), con ícono y contador.
+  - Dos íconos nuevos.
+  - 112 pruebas nuevas; se rompió el código a propósito de 190 formas y las pruebas las detectaron todas.
 
 ### Cambiado
 - El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.

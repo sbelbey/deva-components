@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { useClickOutside } from '../primitives/popup';
 import { MenuList, type MenuEntry, type MenuListProps } from './MenuList';
 
@@ -11,6 +11,8 @@ export interface ContextMenuProps {
   width?: number;
   /** Apagado: queda el menú del navegador. */
   disabled?: boolean;
+  /** Avisa cuando se abre y se cierra (el menú lateral no se pliega mientras está abierto). */
+  onOpenChange?: (open: boolean) => void;
   /** Sobre qué se hace clic derecho (un link del menú lateral). */
   children: ReactNode;
 }
@@ -21,7 +23,15 @@ const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]';
  * Menú de clic derecho (también con la tecla Menú o Mayús+F10), con la misma lista que `Menu`. Se abre en el punto del
  * mouse, o junto al elemento si vino del teclado, sin salirse de la ventana.
  */
-export function ContextMenu({ items, label, header, width, disabled = false, children }: ContextMenuProps) {
+export function ContextMenu({
+  items,
+  label,
+  header,
+  width,
+  disabled = false,
+  onOpenChange,
+  children,
+}: ContextMenuProps) {
   const menuId = useId();
   const listRef = useRef<HTMLDivElement | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -29,6 +39,15 @@ export function ContextMenu({ items, label, header, width, disabled = false, chi
   const open = state !== null && !disabled;
   const close = () => setState(null);
   useClickOutside(open, [listRef], close);
+
+  const notify = useRef(onOpenChange);
+  notify.current = onOpenChange;
+  // Con la limpieza, también avisa si lo desmontan abierto.
+  useEffect(() => {
+    if (!open) return undefined;
+    notify.current?.(true);
+    return () => notify.current?.(false);
+  }, [open]);
 
   // Lo que cuelga del body (un diálogo) es hijo en React pero no está adentro.
   const ours = (event: MouseEvent | KeyboardEvent) => !disabled && event.currentTarget.contains(event.target as Node);

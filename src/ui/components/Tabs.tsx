@@ -11,12 +11,15 @@ import {
 import { Badge } from '../primitives/Badge';
 import { cx } from '../primitives/cx';
 import { firstEnabled, lastEnabled, nextEnabled } from '../primitives/listNav';
+import { BOXED_ITEM, BOXED_LIST } from './navigation/boxed';
 
 export interface TabItem {
   id: string;
   label: string;
   disabled?: boolean;
-  /** Insignia al lado del nombre (por ejemplo la cantidad de pendientes). El cero se muestra. */
+  /** Ícono decorativo antes del nombre. */
+  icon?: ReactNode;
+  /** Insignia al lado del nombre (por ejemplo la cantidad de pendientes). El cero se muestra, salvo con `boxed`. */
   badge?: ReactNode;
 }
 
@@ -33,6 +36,8 @@ export interface TabsProps {
    */
   activation?: 'auto' | 'manual';
   orientation?: 'horizontal' | 'vertical';
+  /** `boxed`: el recuadro de Configuraciones y Facturación de DEVA, con la elegida llena. */
+  variant?: 'line' | 'boxed';
   /** Contenido de la pestaña elegida (dentro de su `tabpanel`). Alternativa a los hijos `TabPanel`. */
   renderPanel?: (tab: TabItem) => ReactNode;
   /** Paneles como hijos: `<TabPanel value="id">…</TabPanel>`. */
@@ -85,6 +90,7 @@ export function Tabs({
   onChange,
   activation = 'auto',
   orientation = 'horizontal',
+  variant = 'line',
   renderPanel,
   children,
   className,
@@ -96,6 +102,7 @@ export function Tabs({
   const [focusedId, setFocusedId] = useState<string | null>(null);
 
   const vertical = orientation === 'vertical';
+  const boxed = variant === 'boxed';
   const disabledFlags = tabs.map((tab) => Boolean(tab.disabled));
   const selected = tabs.find((tab) => tab.id === value);
 
@@ -165,12 +172,16 @@ export function Tabs({
           role="tablist"
           aria-label={label}
           aria-orientation={orientation}
+          data-variant={variant}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
-          className={cx(
-            'flex',
-            vertical ? 'flex-col border-r border-deva-line' : 'flex-wrap border-b border-deva-line',
-          )}
+          className={
+            boxed
+              ? vertical
+                ? cx(BOXED_LIST, 'sticky top-0 w-[210px] shrink-0 self-start')
+                : 'flex flex-wrap gap-0.5 rounded-deva border border-deva-line bg-deva-surface p-1'
+              : cx('flex', vertical ? 'flex-col border-r border-deva-line' : 'flex-wrap border-b border-deva-line')
+          }
         >
           {tabs.map((tab) => {
             const isSelected = tab.id === value;
@@ -187,19 +198,32 @@ export function Tabs({
                 onFocus={() => setFocusedId(tab.id)}
                 onClick={() => select(tab.id)}
                 className={cx(
-                  'inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-deva-action disabled:cursor-not-allowed disabled:opacity-50',
-                  vertical ? '-mr-px justify-start border-r-2' : '-mb-px border-b-2',
-                  isSelected
-                    ? 'border-deva-action text-deva-action'
-                    : 'border-transparent text-deva-ink-soft hover:text-deva-ink',
+                  'inline-flex items-center gap-2 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-deva-action disabled:cursor-not-allowed disabled:opacity-50',
+                  boxed
+                    ? cx(BOXED_ITEM.item, isSelected ? BOXED_ITEM.active : BOXED_ITEM.idle)
+                    : cx(
+                        'px-4 py-2.5 font-medium whitespace-nowrap',
+                        vertical ? '-mr-px justify-start border-r-2' : '-mb-px border-b-2',
+                        isSelected
+                          ? 'border-deva-action text-deva-action'
+                          : 'border-transparent text-deva-ink-soft hover:text-deva-ink',
+                      ),
                 )}
               >
-                <span>{tab.label}</span>
-                {tab.badge !== undefined && tab.badge !== null && tab.badge !== false && (
-                  <Badge size="sm" tone={isSelected ? 'info' : 'neutral'}>
-                    {tab.badge}
-                  </Badge>
+                {tab.icon && (
+                  <span aria-hidden="true" className="inline-flex shrink-0 [&>svg]:size-5">
+                    {tab.icon}
+                  </span>
                 )}
+                <span className={boxed ? 'min-w-0 flex-1' : undefined}>{tab.label}</span>
+                {tab.badge !== undefined &&
+                  tab.badge !== null &&
+                  tab.badge !== false &&
+                  !(boxed && tab.badge === 0) && (
+                    <Badge size="sm" tone={boxed ? 'warn' : isSelected ? 'info' : 'neutral'}>
+                      {tab.badge}
+                    </Badge>
+                  )}
               </button>
             );
           })}

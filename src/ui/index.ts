@@ -213,3 +213,19 @@ export { Stepper } from './components/Stepper';
 export type { StepperProps, StepperStep } from './components/Stepper';
 export { Banner } from './components/Banner';
 export type { BannerProps } from './components/Banner';
+
+// Navegación y marco de la aplicación (sin router).
+export type { NavEntry, NavGroup, NavItem, NavLinkProps, RenderLink } from './components/navigation/navItems';
+export { SideNav } from './components/navigation/SideNav';
+export type { NavSlot, SideNavProps } from './components/navigation/SideNav';
+export { MobileNav } from './components/navigation/MobileNav';
+export type { MobileNavProps } from './components/navigation/MobileNav';
+export { NavTabs } from './components/navigation/NavTabs';
+export type { NavTabsProps } from './components/navigation/NavTabs';
+export { TopBar, TopBarButton } from './components/navigation/TopBar';
+export type { TopBarButtonProps, TopBarProps } from './components/navigation/TopBar';
+export { UserBadge, userLabel } from './components/navigation/UserBadge';
+export type { UserBadgeProps } from './components/navigation/UserBadge';
+export { AppShell } from './components/navigation/AppShell';
+export type { AppShellProps } from './components/navigation/AppShell';
+export { FirstPageIcon, MenuIcon } from './primitives/icons';
