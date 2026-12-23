@@ -2,9 +2,10 @@ import { forwardRef, useState, type KeyboardEvent } from 'react';
 import { EyeIcon, LockIcon } from '../primitives/icons';
 import { TextField, type TextFieldProps } from '../primitives/TextField';
 
-export interface PasswordFieldProps extends Omit<TextFieldProps, 'type' | 'endAdornment'> {
+export interface PasswordFieldProps extends Omit<TextFieldProps, 'type' | 'endAdornment' | 'hideLabel'> {
   showLabel?: string;
-  hideLabel?: string;
+  /** `true`: la etiqueta del campo queda sólo para lectores de pantalla. Un texto: nombre del ojo para ocultar. */
+  hideLabel?: boolean | string;
   /** Aviso cuando el teclado tiene Bloq Mayús activado. */
   capsLockMessage?: string;
 }
@@ -17,10 +18,12 @@ export interface PasswordFieldProps extends Omit<TextFieldProps, 'type' | 'endAd
 export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(function PasswordField(
   {
     showLabel = 'Mostrar contraseña',
-    hideLabel = 'Ocultar contraseña',
+    hideLabel,
     capsLockMessage = 'Bloq Mayús está activado',
     helper,
     helperTone,
+    helperText,
+    error,
     startIcon = <LockIcon />,
     onKeyDown,
     onKeyUp,
@@ -33,15 +36,19 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
   const [capsLock, setCapsLock] = useState(false);
 
   const detect = (event: KeyboardEvent<HTMLInputElement>) => setCapsLock(event.getModifierState('CapsLock'));
+  const eyeHideLabel = typeof hideLabel === 'string' ? hideLabel : 'Ocultar contraseña';
+  const content = helperText ?? helper;
   // Un error del campo manda sobre el aviso de Bloq Mayús.
-  const showCaps = capsLock && !(helper && helperTone === 'error');
+  const showCaps = capsLock && !(content && (error || helperTone === 'error'));
 
   return (
     <TextField
       ref={ref}
       type={visible ? 'text' : 'password'}
       startIcon={startIcon}
-      helper={showCaps ? capsLockMessage : helper}
+      hideLabel={hideLabel === true}
+      error={showCaps ? false : error}
+      helperText={showCaps ? capsLockMessage : content}
       helperTone={showCaps ? 'warn' : helperTone}
       onKeyDown={(event) => {
         detect(event);
@@ -61,7 +68,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
           tabIndex={-1}
           disabled={props.disabled}
           onClick={() => setVisible((value) => !value)}
-          aria-label={visible ? hideLabel : showLabel}
+          aria-label={visible ? eyeHideLabel : showLabel}
           aria-pressed={visible}
           className="flex size-9 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2"
         >

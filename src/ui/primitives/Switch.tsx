@@ -39,7 +39,7 @@ export function Switch({
     <label
       className={cx(
         'inline-flex items-start gap-3',
-        disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer',
+        'cursor-pointer has-[input:disabled]:cursor-not-allowed has-[input:disabled]:opacity-60',
         className,
       )}
     >

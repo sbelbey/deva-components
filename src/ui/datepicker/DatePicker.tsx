@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../primitives/cx';
-import { FLOATING_LABEL } from '../primitives/floatingLabel';
+import { FieldHelper, hasContent, RequiredMark } from '../primitives/fieldParts';
+import { FIELD_HEIGHT, fieldLook, FLOATING_LABEL, LABEL_REST, type FieldSize } from '../primitives/floatingLabel';
 import { useAnchorRect } from '../primitives/useAnchorRect';
 import { Calendar } from './Calendar';
 import {
@@ -36,10 +37,16 @@ export interface DatePickerProps {
   disablePast?: boolean;
   disabled?: boolean;
   error?: boolean;
-  helperText?: string;
+  helperText?: ReactNode;
+  /** Obligatorio: asterisco en la etiqueta y `aria-required` en las partes. */
+  required?: boolean;
   /** Ícono al principio del campo. */
   startIcon?: ReactNode;
-  /** Versión baja (tablas y filtros). */
+  /** `md`: 56 px. `sm`: 40 px, con la etiqueta a la vista. */
+  size?: FieldSize;
+  /** La etiqueta queda sólo para lectores de pantalla. */
+  hideLabel?: boolean;
+  /** @deprecated Es `size="sm" hideLabel`. */
   compact?: boolean;
   /**
    * Si el campo arranca vacío, se completa con hoy. En DEVA es lo habitual, salvo en fechas donde
@@ -111,12 +118,16 @@ export function DatePicker({
   error = false,
   helperText,
   startIcon,
+  required,
+  size: sizeProp,
+  hideLabel: hideLabelProp,
   compact = false,
   autoDefaultToday = false,
   id,
   name,
   className,
 }: DatePickerProps) {
+  const { size, hideLabel } = fieldLook(sizeProp, hideLabelProp, compact);
   const autoId = useId();
   const baseId = id ?? autoId;
   const [parts, setParts] = useState<Parts>(() => {
@@ -255,7 +266,7 @@ export function DatePicker({
         ref={anchorRef}
         role="group"
         aria-label={label}
-        aria-describedby={helperText ? helperId : undefined}
+        aria-describedby={hasContent(helperText) ? helperId : undefined}
         onFocus={() => setFocused(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -265,7 +276,7 @@ export function DatePicker({
         }}
         className={cx(
           'relative flex items-center rounded-deva border has-[>button:disabled]:opacity-60 bg-deva-surface text-deva-ink transition-[border-color,box-shadow] duration-150',
-          compact ? 'h-10 text-sm' : 'h-14 text-base',
+          FIELD_HEIGHT[size],
           startIcon ? 'pl-11' : 'pl-3.5',
           'pr-12',
           error
@@ -278,22 +289,23 @@ export function DatePicker({
             {startIcon}
           </span>
         )}
-        {!compact && (
+        {!hideLabel && (
           <span
             aria-hidden
             className={cx(
               FLOATING_LABEL,
               floated
                 ? '-top-px left-3 -translate-y-1/2 text-xs'
-                : cx('top-1/2 -translate-y-1/2 text-base', startIcon ? 'left-11' : 'left-3.5'),
+                : cx(LABEL_REST[size], startIcon ? 'left-11' : 'left-3.5'),
               floated && focused && !error ? 'text-deva-action' : 'text-deva-ink-soft',
             )}
           >
             {label}
+            {required && <RequiredMark />}
           </span>
         )}
         <div
-          className={cx('flex items-center gap-0.5', !floated && !compact && 'opacity-0')}
+          className={cx('flex items-center gap-0.5', !floated && !hideLabel && 'opacity-0')}
           onMouseDown={(event) => {
             // Un clic en el espacio libre del campo enfoca el día.
             if (event.target === event.currentTarget && !disabled) {
@@ -321,6 +333,9 @@ export function DatePicker({
                 aria-valuenow={parts[section.key] ? Number(parts[section.key]) : undefined}
                 aria-valuetext={parts[section.key] || 'Vacío'}
                 aria-disabled={disabled || undefined}
+                aria-required={required || undefined}
+                aria-invalid={error || undefined}
+                aria-describedby={hasContent(helperText) ? helperId : undefined}
                 onKeyDown={handleKeyDown(section.key)}
                 onFocus={() => {
                   buffer.current = '';
@@ -349,11 +364,9 @@ export function DatePicker({
           <CalendarIcon />
         </button>
       </div>
-      {helperText && (
-        <p id={helperId} className={cx('mt-1 ml-3.5 text-xs', error ? 'text-deva-danger' : 'text-deva-ink-soft')}>
-          {helperText}
-        </p>
-      )}
+      <FieldHelper id={helperId} tone={error ? 'error' : 'default'} className="mt-1 ml-3.5">
+        {helperText}
+      </FieldHelper>
       {open &&
         !disabled &&
         createPortal(

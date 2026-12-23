@@ -29,10 +29,12 @@ export interface ComboboxFieldProps {
   disabled?: boolean;
   /** Marca el campo con error y muestra `helperText` en rojo. */
   error?: boolean;
-  helperText?: string;
+  helperText?: ReactNode;
   placeholder?: string;
-  /** `sm`: versión baja para tablas y filtros (la etiqueta queda sólo para lectores de pantalla). */
+  /** `md`: 56 px. `sm`: 40 px para tablas y filtros, con la etiqueta a la vista. */
   size?: 'md' | 'sm';
+  /** La etiqueta queda sólo para lectores de pantalla y se ve el `placeholder`. */
+  hideLabel?: boolean;
   required?: boolean;
   name?: string;
   id?: string;
@@ -119,6 +121,7 @@ export function Combobox<T>({
   helperText,
   placeholder,
   size = 'md',
+  hideLabel,
   required,
   name,
   id,
@@ -352,11 +355,12 @@ export function Combobox<T>({
         ref={setRefs}
         id={baseId}
         label={label}
-        compact={size === 'sm'}
+        size={size}
+        hideLabel={hideLabel}
         placeholder={placeholder}
         startIcon={startIcon}
-        helper={helperText}
-        helperTone={error ? 'error' : 'default'}
+        helperText={helperText}
+        error={error}
         name={name}
         required={required}
         disabled={disabled}

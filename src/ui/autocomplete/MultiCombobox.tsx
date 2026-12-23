@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type FocusEve
 import { createPortal } from 'react-dom';
 import type { SearchOption } from '../../core/types';
 import { cx, sets } from '../primitives/cx';
-import { FLOATING_LABEL } from '../primitives/floatingLabel';
+import { FieldHelper, hasContent, RequiredMark } from '../primitives/fieldParts';
+import { FLOATING_LABEL, LABEL_REST } from '../primitives/floatingLabel';
 import { ChevronDownIcon, CloseIcon } from '../primitives/icons';
 import { useAnchorRect } from '../primitives/useAnchorRect';
 import type { ComboboxFieldProps, ComboboxSearch } from './Combobox';
@@ -60,6 +61,7 @@ export function MultiCombobox<T>({
   helperText,
   placeholder,
   size = 'md',
+  hideLabel = false,
   required,
   name,
   id,
@@ -76,7 +78,7 @@ export function MultiCombobox<T>({
   const listId = `${baseId}-listbox`;
   const optionId = (index: number) => `${baseId}-option-${index}`;
   const helperId = `${baseId}-helper`;
-  const compact = size === 'sm';
+  const small = size === 'sm';
 
   const innerRef = useRef<HTMLInputElement | null>(null);
   const anchorRef = useRef<HTMLDivElement | null>(null);
@@ -160,7 +162,11 @@ export function MultiCombobox<T>({
     commit(selectedIds.has(option.id) ? selected.filter((item) => item.id !== option.id) : [...selected, option]);
   };
 
-  const removeAt = (index: number) => commit(selected.filter((_, i) => i !== index));
+  const removeAt = (index: number) => {
+    // Un `fieldset` deshabilitado no llega como prop: se mira el input.
+    if (innerRef.current?.matches(':disabled')) return;
+    commit(selected.filter((_, i) => i !== index));
+  };
 
   const focusChip = (index: number) => {
     const option = selected[index];
@@ -315,8 +321,9 @@ export function MultiCombobox<T>({
           if (!disabled) innerRef.current?.focus();
         }}
         className={cx(
-          'relative flex flex-wrap items-center gap-1 rounded-deva border has-[>input:disabled]:opacity-60 bg-deva-surface py-1.5 pr-[5.25rem] pl-2.5 text-deva-ink transition-[border-color,box-shadow] duration-150',
-          compact ? 'min-h-10 text-sm' : 'min-h-14 text-base',
+          'relative flex flex-wrap items-center gap-1 rounded-deva border has-[>input:disabled]:opacity-60 bg-deva-surface pr-[5.25rem] pl-2.5 text-deva-ink transition-[border-color,box-shadow] duration-150',
+          // En `md` hay más aire arriba: la etiqueta asoma dentro del campo y tocaba las fichas.
+          small ? 'min-h-10 py-1 text-sm' : cx('min-h-14 pb-1.5 text-base', hideLabel ? 'pt-1.5' : 'pt-3'),
           error
             ? 'border-deva-danger focus-within:shadow-[inset_0_0_0_1px_var(--deva-danger)]'
             : 'border-deva-ink-soft/50 hover:border-deva-ink-soft focus-within:border-deva-action focus-within:shadow-[inset_0_0_0_1px_var(--deva-action)]',
@@ -324,22 +331,23 @@ export function MultiCombobox<T>({
       >
         <label
           htmlFor={baseId}
-          className={cx(
-            compact
+          className={
+            hideLabel
               ? 'sr-only'
-              : [
+              : cx(
                   FLOATING_LABEL,
-                  floated ? '-top-px left-3 -translate-y-1/2 text-xs' : 'top-1/2 left-3.5 -translate-y-1/2 text-base',
+                  floated ? '-top-px left-3 -translate-y-1/2 text-xs' : cx(LABEL_REST[size], 'left-3.5'),
                   floated && focused && !error ? 'text-deva-action' : 'text-deva-ink-soft',
-                ].join(' '),
-          )}
+                )
+          }
         >
           {label}
+          {required && <RequiredMark />}
         </label>
         {visibleChips.map((option, index) => (
           <span
             key={optionKey(option)}
-            className="inline-flex max-w-full items-center gap-1 rounded-full bg-deva-chip-bg py-0.5 pr-1 pl-3 text-sm text-deva-chip-ink"
+            className="inline-flex max-w-full items-center gap-1 rounded-full bg-deva-chip-bg py-0.5 pr-1 pl-3 text-sm text-deva-chip-ink has-[button:disabled]:pr-3"
           >
             <span className="truncate">{option.label}</span>
             {!disabled && (
@@ -356,7 +364,7 @@ export function MultiCombobox<T>({
                   removeAt(index);
                 }}
                 onKeyDown={handleChipKeyDown(index)}
-                className="flex size-5 items-center justify-center rounded-full hover:bg-deva-ink-soft/20"
+                className="flex size-5 items-center justify-center rounded-full hover:bg-deva-ink-soft/20 disabled:hidden"
               >
                 <CloseIcon className="size-3.5" />
               </button>
@@ -370,6 +378,7 @@ export function MultiCombobox<T>({
           id={baseId}
           name={name}
           required={required && selected.length === 0}
+          aria-required={required || undefined}
           disabled={disabled}
           autoFocus={autoFocus}
           autoComplete="off"
@@ -379,8 +388,9 @@ export function MultiCombobox<T>({
           aria-controls={showPopup ? listId : undefined}
           aria-activedescendant={open && highlightedIndex >= 0 ? optionId(highlightedIndex) : undefined}
           aria-invalid={error || undefined}
-          aria-describedby={helperText ? helperId : undefined}
-          placeholder={compact || selected.length === 0 ? placeholder : undefined}
+          aria-describedby={hasContent(helperText) ? helperId : undefined}
+          // Con la etiqueta en el medio, el placeholder se le encimaría.
+          placeholder={hideLabel || (floated && selected.length === 0) ? placeholder : undefined}
           value={text}
           onChange={(event) => {
             const next = event.target.value;
@@ -394,7 +404,11 @@ export function MultiCombobox<T>({
               else handleOpen();
             }
           }}
-          className="min-w-[6rem] flex-1 bg-transparent py-1 outline-none placeholder:text-deva-ink-soft disabled:cursor-not-allowed"
+          className={cx(
+            'flex-1 bg-transparent py-1 outline-none placeholder:text-deva-ink-soft disabled:cursor-not-allowed',
+            // En `sm` pide menos: con 96 px una sola ficha ya lo mandaba a otro renglón.
+            small ? 'min-w-[3rem]' : 'min-w-[6rem]',
+          )}
         />
         <span className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center">
           {showClear && (
@@ -430,11 +444,9 @@ export function MultiCombobox<T>({
           </button>
         </span>
       </div>
-      {helperText && (
-        <p id={helperId} className={cx('mt-1 ml-3.5 text-xs', error ? 'text-deva-danger' : 'text-deva-ink-soft')}>
-          {helperText}
-        </p>
-      )}
+      <FieldHelper id={helperId} tone={error ? 'error' : 'default'} className="mt-1 ml-3.5">
+        {helperText}
+      </FieldHelper>
       {showPopup &&
         createPortal(
           <div

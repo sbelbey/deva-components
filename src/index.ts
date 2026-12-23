@@ -121,3 +121,7 @@ export {
 export type { WorksheetLike } from './worksheet/worksheet';
 export { useWorksheetSearch } from './worksheet/useWorksheetSearch';
 export type { WorksheetSearchOptions, WorksheetSearchResult } from './worksheet/useWorksheetSearch';
+
+// números es-AR
+export { formatLocaleNumber, parseLocaleNumber } from './ui/primitives/number';
+export type { FormatLocaleNumberOptions } from './ui/primitives/number';

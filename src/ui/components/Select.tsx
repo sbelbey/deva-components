@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cx, sets } from '../primitives/cx';
-import { FLOATING_LABEL } from '../primitives/floatingLabel';
+import { FieldHelper, hasContent, RequiredMark } from '../primitives/fieldParts';
+import { FIELD_HEIGHT, fieldLook, FLOATING_LABEL, LABEL_REST, type FieldSize } from '../primitives/floatingLabel';
 import { ChevronDownIcon } from '../primitives/icons';
 import {
   firstEnabled,
@@ -36,12 +37,18 @@ export interface SelectProps {
   emptyOption?: string;
   /** Marca el campo con error y muestra `helperText` en rojo. */
   error?: boolean;
-  helperText?: string;
+  helperText?: ReactNode;
   disabled?: boolean;
+  /** Obligatorio: asterisco en la etiqueta y `aria-required`. */
+  required?: boolean;
   /** Con nombre, el valor viaja en los formularios (campo oculto). */
   name?: string;
   id?: string;
-  /** Versión baja (tablas y filtros): la etiqueta queda sólo para lectores de pantalla. */
+  /** `md`: 56 px. `sm`: 40 px, con la etiqueta a la vista. */
+  size?: FieldSize;
+  /** La etiqueta queda sólo para lectores de pantalla. */
+  hideLabel?: boolean;
+  /** @deprecated Es `size="sm" hideLabel`. */
   compact?: boolean;
   /** Clases del contenedor (ancho, margen). */
   className?: string;
@@ -68,9 +75,13 @@ export function Select({
   disabled = false,
   name,
   id,
+  required,
+  size: sizeProp,
+  hideLabel: hideLabelProp,
   compact = false,
   className,
 }: SelectProps) {
+  const { size, hideLabel } = fieldLook(sizeProp, hideLabelProp, compact);
   const autoId = useId();
   const baseId = id ?? autoId;
   const labelId = `${baseId}-label`;
@@ -96,7 +107,7 @@ export function Select({
   const selectedIndex = entries.findIndex((entry) => entry.value === value);
   const displayText = selectedIndex >= 0 ? entries[selectedIndex].label : '';
   const floated = displayText !== '' || open || focused;
-  const showPlaceholder = displayText === '' && Boolean(placeholder) && (compact || floated);
+  const showPlaceholder = displayText === '' && Boolean(placeholder) && (hideLabel || floated);
 
   const rect = useAnchorRect(open, anchorRef);
 
@@ -191,12 +202,11 @@ export function Select({
     }
   };
 
-  const labelClasses = compact
+  const labelClasses = hideLabel
     ? 'sr-only'
     : cx(
         FLOATING_LABEL,
-        '-translate-y-1/2',
-        floated ? 'top-0 left-3 text-xs' : 'top-1/2 left-3.5 text-base',
+        floated ? 'top-0 left-3 -translate-y-1/2 text-xs' : cx(LABEL_REST[size], 'left-3.5'),
         (focused || open) && !error ? 'text-deva-action' : 'text-deva-ink-soft',
       );
 
@@ -214,7 +224,8 @@ export function Select({
           aria-activedescendant={open && highlighted >= 0 ? optionId(highlighted) : undefined}
           aria-labelledby={`${labelId} ${valueId}`}
           aria-invalid={error || undefined}
-          aria-describedby={helperText ? helperId : undefined}
+          aria-required={required || undefined}
+          aria-describedby={hasContent(helperText) ? helperId : undefined}
           disabled={disabled}
           onClick={() => {
             // En Safari y Firefox de Mac el clic no enfoca los botones.
@@ -234,7 +245,7 @@ export function Select({
           }}
           className={cx(
             'flex w-full items-center justify-between gap-2 rounded-deva border bg-deva-surface pr-3 pl-3.5 text-left text-deva-ink transition-[border-color,box-shadow] duration-150 focus:outline-none',
-            compact ? 'h-10 text-sm' : 'h-14 text-base',
+            FIELD_HEIGHT[size],
             error
               ? 'border-deva-danger focus:shadow-[inset_0_0_0_1px_var(--deva-danger)]'
               : cx(
@@ -252,14 +263,13 @@ export function Select({
         </button>
         <span id={labelId} className={labelClasses}>
           {label}
+          {required && <RequiredMark />}
         </span>
         {name && <input type="hidden" name={name} value={value} />}
       </div>
-      {helperText && (
-        <p id={helperId} className={cx('mt-1 ml-3.5 text-xs', error ? 'text-deva-danger' : 'text-deva-ink-soft')}>
-          {helperText}
-        </p>
-      )}
+      <FieldHelper id={helperId} tone={error ? 'error' : 'default'} className="mt-1 ml-3.5">
+        {helperText}
+      </FieldHelper>
       {open &&
         createPortal(
           <div
