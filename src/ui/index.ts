@@ -248,3 +248,21 @@ export type { UserBadgeProps } from './components/navigation/UserBadge';
 export { AppShell } from './components/navigation/AppShell';
 export type { AppShellProps } from './components/navigation/AppShell';
 export { FirstPageIcon, MenuIcon } from './primitives/icons';
+
+// Paleta de categorías y calendario de eventos.
+export {
+  CATEGORY_BORDER,
+  CATEGORY_SOFT,
+  CATEGORY_SOLID,
+  CATEGORY_TONES,
+  chartColor,
+  chartVars,
+} from './charts/palette';
+export type { CategoryTone } from './charts/palette';
+export { EventCalendar } from './components/EventCalendar';
+export type { EventCalendarProps } from './components/EventCalendar';
+export type { CalendarView, RenderEventInfo } from './components/calendar/CalendarDay';
+export { EventList } from './components/EventList';
+export type { EventListProps } from './components/EventList';
+export { eventsOnDay } from './components/calendar/calendarEvents';
+export type { CalendarCategory, CalendarEvent } from './components/calendar/calendarEvents';

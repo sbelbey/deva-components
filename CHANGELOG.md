@@ -52,6 +52,10 @@
   - `MonthField` y `MonthRangeField` (nuevos): el mes a la vista con su nombre, escrito o elegido entre los doce.
   - En el celular, un toque en cualquier parte de un campo de fecha, hora o mes abre su ventanita (el teclado del teléfono no aparece en estos campos).
   - `dateError`, `dateRangeError`, `timeError`, `timeRangeInfo`, `monthError` y `monthRangeError` (nuevos): las mismas reglas y textos para que el formulario valide.
+- Tanda 7A de DEVA-235 (DEVA-942), calendario:
+  - `EventCalendar` (nuevo): calendario de mes o semana para guardias, vacaciones, licencias, feriados y reuniones. Se recorre entero con el teclado, en pantallas angostas muestra puntos de color y la cantidad, lo que falta aprobar se ve rayado y la leyenda sirve para elegir qué mostrar.
+  - `EventList` (nuevo): lo que hay en un día, agrupado por tipo, con botones en cada renglón.
+  - Seis colores propios para tipos y gráficos, distintos de los de «bien», «atención» y «error», que también se distinguen con daltonismo.
 
 ### Cambiado
 - El alto por defecto de `Button` pasa de 48 a 44 píxeles, que es el alto real de los botones de DEVA. El botón del ingreso sigue en 48. Ninguna app usa `Button` todavía.
@@ -89,6 +93,7 @@
 - 114 pruebas nuevas; se rompió el código a propósito de 119 formas y las pruebas detectaron 118 (la restante no cambia nada que se pueda observar con los estilos actuales).
 - Tanda 3B: 249 pruebas nuevas; se rompió el código a propósito de 248 formas y las pruebas detectaron 246 (las otras dos no cambian nada que se pueda observar).
 - Tanda 3C: 255 pruebas nuevas; se rompió el código a propósito de 317 formas y las pruebas detectaron 316 (la restante no cambiaba nada que se pueda observar).
+- Tanda 7A: 81 pruebas nuevas; se rompió el código a propósito de 125 formas y las pruebas detectaron 125.
 
 ## [1.2.0] - 2026-12-02
 

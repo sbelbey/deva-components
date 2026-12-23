@@ -6,6 +6,8 @@ export interface ToggleOption<T extends string> {
   value: T;
   label: string;
   icon?: ReactNode;
+  /** Marca que se ve siempre antes del texto (el tilde no la reemplaza): el color de una categoría. */
+  adornment?: ReactNode;
   disabled?: boolean;
 }
 
@@ -65,6 +67,7 @@ export function ToggleGroup<T extends string>({
             );
           }}
         >
+          {option.adornment}
           {option.label}
         </ToggleButton>
       ))}
