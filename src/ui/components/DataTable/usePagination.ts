@@ -7,6 +7,8 @@ import type { DataTablePagination } from './types';
 export function usePagination(pagination: DataTablePagination | undefined, total: number, sortSignature: string) {
   const [internal, setInternal] = useState(1);
   const [chosen, setChosen] = useState<{ base: number; size: number } | null>(null);
+  // La app cambió el tamaño: la elección anterior ya no vale, aunque vuelva a ése.
+  if (chosen && chosen.base !== pagination?.pageSize) setChosen(null);
   const size =
     chosen && chosen.base === pagination?.pageSize ? chosen.size : (pagination?.pageSize ?? Math.max(total, 1));
   const requested = pagination?.page ?? internal;
@@ -37,6 +39,7 @@ export function usePagination(pagination: DataTablePagination | undefined, total
     goTo,
     setSize(next: number) {
       setChosen({ base: pagination!.pageSize, size: next });
+      pagination!.onPageSizeChange?.(next);
       goTo(1);
     },
   };

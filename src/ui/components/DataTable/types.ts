@@ -42,6 +42,8 @@ export interface DataTableSelection<T> {
   label?: (row: T) => string;
   /** Por qué una fila no se puede marcar (globito sobre su casilla apagada). */
   selectableReason?: (row: T) => string | undefined;
+  /** Lo que dice la barra con algo marcado («3 pacientes»). Por defecto, «Selección: 3». */
+  countLabel?: (count: number) => string;
 }
 
 export interface DataTablePagination {
@@ -51,6 +53,8 @@ export interface DataTablePagination {
   /** Desde 1. Sólo si se quiere controlar la página. */
   page?: number;
   onPageChange?: (page: number) => void;
+  /** El tamaño que se eligió, para que la app lo recuerde. Si después cambia `pageSize`, manda ése. */
+  onPageSizeChange?: (size: number) => void;
 }
 
 export type DataTableTone = 'warn' | 'danger' | 'ok' | 'muted';

@@ -428,6 +428,39 @@ export const Compacta: Story = {
   ),
 };
 
+function CompactEdit() {
+  const [rows, setRows] = useState(CATALOG);
+  return (
+    <DataTable
+      label="Orden de impresión"
+      density="compact"
+      rows={rows}
+      rowKey={(a) => a.id}
+      columns={[
+        { key: 'name', header: 'Análisis', cell: (a) => a.name },
+        {
+          key: 'priority',
+          header: 'Orden de impresión',
+          numeric: true,
+          cell: (a) => (
+            <EditableCell
+              type="number"
+              decimals={0}
+              label={`Orden de impresión de ${a.name}`}
+              value={a.priority}
+              validate={(value) => (value !== null && value > 99 ? 'Hasta 99' : null)}
+              onSave={(priority) => setRows((all) => all.map((r) => (r.id === a.id ? { ...r, priority } : r)))}
+            />
+          ),
+        },
+        { key: 'code', header: 'Código', numeric: true, cell: (a) => a.code },
+      ]}
+    />
+  );
+}
+
+export const CompactaConEdicion: Story = { name: 'Compacta con edición', render: () => <CompactEdit /> };
+
 export const Vacia: Story = {
   name: 'Vacía',
   render: () => (

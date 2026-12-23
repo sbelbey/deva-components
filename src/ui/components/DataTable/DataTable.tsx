@@ -5,8 +5,8 @@ import { cx } from '../../primitives/cx';
 import { IconButton } from '../../primitives/IconButton';
 import { ChevronRightIcon } from '../../primitives/icons';
 import { Skeleton } from '../../primitives/Skeleton';
+import { Pagination } from '../Pagination';
 import { alignOf, CELL_HEIGHT, CELL_PADDING, cellContent, columnClasses, columnStyle } from './columns';
-import { PaginationBar } from './PaginationBar';
 import { opensRow } from './rowClick';
 import { SelectCell } from './SelectCell';
 import { sameRows, sortRows } from './sort';
@@ -146,7 +146,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
     const detailId = `${baseId}-detail-${position}`;
     const background = active ? 'bg-deva-action/20' : marked ? 'bg-deva-action/10' : tone && TONES[tone];
     const selectable = marks.canSelect(row);
-    const cell = cx(cellHeight, CELL_PADDING[density]);
+    // `*:align-middle`: un estado con ícono (una caja en línea) se centra como el texto.
+    const cell = cx(cellHeight, CELL_PADDING[density], '*:align-middle');
     return (
       <Fragment key={key}>
         <tr
@@ -296,7 +297,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
               bar={
                 marking
                   ? {
-                      count: marks.selected.length,
+                      label: selection!.countLabel?.(marks.selected.length) ?? `Selección: ${marks.selected.length}`,
                       actions: typeof selectionBar === 'function' ? selectionBar(marks.selected) : selectionBar,
                       onClear: () => selection!.onChange([]),
                     }
@@ -309,7 +310,8 @@ export function DataTable<T>(props: DataTableProps<T>) {
             <tbody
               ref={focus.bodyRef}
               className={cx(
-                'transition-opacity duration-150 motion-reduce:transition-none',
+                // Sin esto, un número o un texto sueltos salen más grandes que las celdas armadas.
+                'text-sm transition-opacity duration-150 motion-reduce:transition-none',
                 loading && rows.length > 0 && 'opacity-60',
               )}
             >
@@ -383,14 +385,17 @@ export function DataTable<T>(props: DataTableProps<T>) {
         )}
       </div>
       {pagination && rows.length > 0 && (
-        <PaginationBar
-          page={pages.page}
-          size={pages.size}
-          total={sorted.length}
-          sizeOptions={pagination.pageSizeOptions}
-          onPage={pages.goTo}
-          onSize={pages.setSize}
-        />
+        <div className="border-t border-deva-line px-4 py-2">
+          <Pagination
+            variant="simple"
+            page={pages.page}
+            pageSize={pages.size}
+            total={sorted.length}
+            pageSizeOptions={pagination.pageSizeOptions}
+            onChange={pages.goTo}
+            onPageSizeChange={pages.setSize}
+          />
+        </div>
       )}
       {footer && <div className="border-t border-deva-line px-4 py-2.5 text-sm text-deva-ink-soft">{footer}</div>}
     </div>

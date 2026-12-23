@@ -1,19 +1,28 @@
 import { useId, useState, type ReactNode } from 'react';
-import { cx } from '../primitives/cx';
+import { Button } from '../primitives/Button';
+import { CounterBadge } from '../primitives/CounterBadge';
+import { cx, sets } from '../primitives/cx';
 import { ChevronDownIcon, FilterIcon } from '../primitives/icons';
 
 export interface FilterToolbarProps {
   /** El `SearchField` de la pantalla. */
-  search: ReactNode;
+  search?: ReactNode;
   /** La opción principal, siempre a la vista (`SegmentedControl`). */
   primaryFilter?: ReactNode;
+  /** Botones de la barra («Buscar»), entre los filtros y «Filtros». */
+  actions?: ReactNode;
   /** Filtros secundarios: quedan plegados detrás del botón «Filtros». */
   moreFilters?: ReactNode;
   /** Cuántos de los filtros plegados están en uso (se ve en el botón). */
   activeMoreFilters?: number;
   onClearMoreFilters?: () => void;
+  /** Plegado controlado desde afuera (para recordar la preferencia). Sin esto arranca plegada. */
+  moreFiltersOpen?: boolean;
+  onMoreFiltersOpenChange?: (open: boolean) => void;
   filtersLabel?: string;
   clearLabel?: string;
+  /** Clases del contenedor (margen, ancho). */
+  className?: string;
 }
 
 /**
@@ -24,42 +33,51 @@ export interface FilterToolbarProps {
 export function FilterToolbar({
   search,
   primaryFilter,
+  actions,
   moreFilters,
   activeMoreFilters = 0,
   onClearMoreFilters,
+  moreFiltersOpen,
+  onMoreFiltersOpenChange,
   filtersLabel = 'Filtros',
   clearLabel = 'Limpiar filtros',
+  className,
 }: FilterToolbarProps) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = moreFiltersOpen ?? ownOpen;
   const panelId = useId();
+  // Sin buscador, los botones van a la derecha junto con «Filtros».
+  const pushActions = !search && Boolean(actions);
+  const toggle = () => {
+    setOwnOpen(!open);
+    onMoreFiltersOpenChange?.(!open);
+  };
   return (
-    <div className="mb-4">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className={cx(!sets(className, 'mb') && 'mb-4', className)}>
+      <div data-toolbar-row="" className="flex flex-wrap items-center gap-3">
         {search}
         {primaryFilter}
+        {actions && <div className={cx('flex items-center gap-2', pushActions && 'ml-auto')}>{actions}</div>}
         {moreFilters && (
-          <button
-            type="button"
+          <Button
+            variant="quiet"
+            size="sm"
             aria-expanded={open}
-            aria-controls={panelId}
+            aria-controls={open ? panelId : undefined}
             aria-label={activeMoreFilters > 0 ? `${filtersLabel} (${activeMoreFilters} en uso)` : filtersLabel}
-            onClick={() => setOpen((current) => !current)}
-            className="ml-auto inline-flex h-10 items-center gap-2 rounded-deva px-3 text-sm font-medium text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink"
+            onClick={toggle}
+            className={cx('min-h-10', !pushActions && 'ml-auto')}
+            startIcon={
+              <CounterBadge count={activeMoreFilters} tone="action" decorative>
+                <FilterIcon />
+              </CounterBadge>
+            }
+            endIcon={
+              <ChevronDownIcon className={cx('size-4 transition-transform duration-150', open && 'rotate-180')} />
+            }
           >
-            <span className="relative">
-              <FilterIcon className="size-5" />
-              {activeMoreFilters > 0 && (
-                <span
-                  aria-hidden
-                  className="absolute -top-1.5 -right-2 flex size-4 items-center justify-center rounded-full bg-deva-action text-[10px] font-bold text-deva-on-action"
-                >
-                  {activeMoreFilters}
-                </span>
-              )}
-            </span>
             {filtersLabel}
-            <ChevronDownIcon className={cx('size-4 transition-transform duration-150', open && 'rotate-180')} />
-          </button>
+          </Button>
         )}
       </div>
       {moreFilters && open && (
@@ -69,13 +87,9 @@ export function FilterToolbar({
         >
           {moreFilters}
           {activeMoreFilters > 0 && onClearMoreFilters && (
-            <button
-              type="button"
-              onClick={onClearMoreFilters}
-              className="h-9 rounded-deva px-3 text-sm font-medium text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink"
-            >
+            <Button variant="quiet" size="sm" onClick={onClearMoreFilters}>
               {clearLabel}
-            </button>
+            </Button>
           )}
         </div>
       )}

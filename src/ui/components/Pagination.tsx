@@ -1,5 +1,8 @@
+import type { ReactNode } from 'react';
 import { cx } from '../primitives/cx';
-import { ChevronRightIcon } from '../primitives/icons';
+import { IconButton } from '../primitives/IconButton';
+import { ChevronLeftIcon, ChevronRightIcon, FirstPageIcon, LastPageIcon } from '../primitives/icons';
+import { Select } from './Select';
 
 export type PageItem = number | 'start-ellipsis' | 'end-ellipsis';
 
@@ -39,15 +42,26 @@ const formatNumber = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\
 export interface PaginationProps {
   /** Página actual, desde 1. Controlado. */
   page: number;
-  pageCount: number;
+  /** Sin esto sale de `total` y `pageSize`. */
+  pageCount?: number;
   onChange: (page: number) => void;
+  /** `pages`: con los números. `simple`: sólo flechas y resumen, como las tablas de DEVA. */
+  variant?: 'pages' | 'simple';
+  /** Botones «Primera página» y «Última página». */
+  showFirstLast?: boolean;
   /** Páginas vecinas de la actual a cada lado. */
   siblingCount?: number;
   /** Páginas que se muestran siempre en cada punta. */
   boundaryCount?: number;
   /** Con `pageSize` y `total` se muestra el resumen «1–25 de 130». */
   pageSize?: number;
+  /** `-1`: no se sabe cuántos hay («1–25 de más de 25», sin números ni «Última»). */
   total?: number;
+  /** Sin `total` ni `pageCount`: si hay una página siguiente. */
+  hasNext?: boolean;
+  /** Con dos o más (y `onPageSizeChange`) se puede elegir cuántas filas se ven. */
+  pageSizeOptions?: readonly number[];
+  onPageSizeChange?: (size: number) => void;
   /** Apaga todos los botones (mientras carga). */
   disabled?: boolean;
   /** Clases del `nav`. */
@@ -58,46 +72,106 @@ const buttonBase =
   'inline-flex h-9 min-w-9 items-center justify-center rounded-full px-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-deva-action disabled:cursor-not-allowed disabled:opacity-40';
 
 /**
- * Paginador como el Pagination de MUI que usa DEVA y el de shadcn de Nexus: anterior, números con elipsis y
- * siguiente, dentro de un `nav` «Paginación». La página actual lleva `aria-current="page"`. Tocar la página actual
- * no avisa. Con `pageSize` y `total` suma el resumen «1–25 de 130».
+ * Paginador de la familia DEVA: el de MUI y shadcn (con números) y el pie de las tablas (`simple`), dentro de un
+ * `nav` «Paginación». La página actual lleva `aria-current="page"` y tocarla no avisa. El resumen se anuncia al
+ * cambiar.
  */
 export function Pagination({
   page,
   pageCount,
   onChange,
+  variant = 'pages',
+  showFirstLast = false,
   siblingCount = 1,
   boundaryCount = 1,
   pageSize,
   total,
+  hasNext,
+  pageSizeOptions = [],
+  onPageSizeChange,
   disabled = false,
   className,
 }: PaginationProps) {
-  const items = pageItems(pageCount, page, siblingCount, boundaryCount);
-  const showSummary = pageSize !== undefined && total !== undefined;
-  const from = (page - 1) * (pageSize ?? 0) + 1;
-  const to = Math.min(page * (pageSize ?? 0), total ?? 0);
+  const simple = variant === 'simple';
+  const unknown = total === -1 || (total === undefined && pageCount === undefined && hasNext !== undefined);
+  const count = unknown ? 0 : (pageCount ?? (total !== undefined && pageSize ? Math.ceil(total / pageSize) : 0));
+  const first = page <= 1;
+  const last = unknown ? hasNext === false : page >= count;
+  const items = simple ? [] : pageItems(count, page, siblingCount, boundaryCount);
+
+  let summary: string | undefined;
+  if (total === 0) summary = 'Sin resultados';
+  else if (pageSize !== undefined && (unknown || total !== undefined)) {
+    const from = formatNumber((page - 1) * pageSize + 1);
+    const to = formatNumber(unknown ? page * pageSize : Math.min(page * pageSize, total!));
+    if (!unknown) summary = `${from}–${to} de ${formatNumber(total!)}`;
+    // Sin una página siguiente no se puede prometer que hay más.
+    else summary = hasNext === false ? `${from}–${to}` : `${from}–${to} de más de ${to}`;
+  }
+
+  const sizes =
+    onPageSizeChange && pageSize !== undefined && pageSizeOptions.length > 1
+      ? [...new Set([...pageSizeOptions, pageSize])].sort((a, b) => a - b)
+      : [];
+
+  const arrow = (label: string, icon: ReactNode, off: boolean, target: number) => (
+    <li>
+      {simple ? (
+        <IconButton size="sm" label={label} icon={icon} disabled={disabled || off} onClick={() => onChange(target)} />
+      ) : (
+        <button
+          type="button"
+          aria-label={label}
+          disabled={disabled || off}
+          onClick={() => onChange(target)}
+          className={cx(buttonBase, 'text-deva-ink hover:bg-deva-surface-2 [&>svg]:size-4')}
+        >
+          {icon}
+        </button>
+      )}
+    </li>
+  );
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 font-deva">
-      {showSummary && (
-        <p aria-live="polite" className="text-sm text-deva-ink-soft">
-          {total === 0 ? '0 de 0' : `${formatNumber(from)}–${formatNumber(to)} de ${formatNumber(total)}`}
-        </p>
+    <div
+      className={cx(
+        'flex flex-wrap items-center gap-y-2 font-deva',
+        simple ? 'justify-end gap-x-6' : 'justify-between gap-x-3',
+      )}
+    >
+      {(sizes.length > 0 || summary !== undefined) && (
+        <div
+          className={cx(
+            'flex flex-wrap items-center gap-y-2 text-sm text-deva-ink-soft',
+            simple ? 'gap-x-6' : 'gap-x-4',
+          )}
+        >
+          {sizes.length > 0 && (
+            <div className="flex items-center gap-2">
+              <span aria-hidden="true">Filas</span>
+              <Select
+                label="Filas por página"
+                hideLabel
+                size="sm"
+                className="w-20"
+                disabled={disabled}
+                value={String(pageSize)}
+                options={sizes.map((size) => ({ value: String(size), label: String(size) }))}
+                onChange={(value) => onPageSizeChange!(Number(value))}
+              />
+            </div>
+          )}
+          {summary !== undefined && (
+            <p aria-live="polite" className="tabular-nums">
+              {summary}
+            </p>
+          )}
+        </div>
       )}
       <nav aria-label="Paginación" className={className}>
         <ul className="flex flex-wrap items-center gap-1">
-          <li>
-            <button
-              type="button"
-              aria-label="Página anterior"
-              disabled={disabled || page <= 1}
-              onClick={() => onChange(page - 1)}
-              className={cx(buttonBase, 'text-deva-ink hover:bg-deva-surface-2')}
-            >
-              <ChevronRightIcon className="size-4 rotate-180" />
-            </button>
-          </li>
+          {showFirstLast && arrow('Primera página', <FirstPageIcon />, first, 1)}
+          {arrow('Página anterior', <ChevronLeftIcon />, first, page - 1)}
           {items.map((item) =>
             typeof item === 'number' ? (
               <li key={item}>
@@ -123,17 +197,8 @@ export function Pagination({
               </li>
             ),
           )}
-          <li>
-            <button
-              type="button"
-              aria-label="Página siguiente"
-              disabled={disabled || page >= pageCount}
-              onClick={() => onChange(page + 1)}
-              className={cx(buttonBase, 'text-deva-ink hover:bg-deva-surface-2')}
-            >
-              <ChevronRightIcon className="size-4" />
-            </button>
-          </li>
+          {arrow('Página siguiente', <ChevronRightIcon />, last, page + 1)}
+          {showFirstLast && !unknown && arrow('Última página', <LastPageIcon />, last, count)}
         </ul>
       </nav>
     </div>

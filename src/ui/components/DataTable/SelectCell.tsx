@@ -20,6 +20,7 @@ export function SelectCell({ label, checked, disabled, reason, onChange, classNa
   const shift = useRef(false);
   const box = (
     <Checkbox
+      className="flex"
       ariaLabel={label}
       checked={checked}
       disabled={disabled}

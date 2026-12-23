@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { TabPanel, Tabs } from '../../src/ui';
+import { CalendarIcon, PrintIcon, TabPanel, Tabs } from '../../src/ui';
 
 const TABS = [
   { id: 'datos', label: 'Datos' },
@@ -106,6 +106,33 @@ export const Vertical: Story = {
         value={value}
         onChange={setValue}
         renderPanel={(tab) => <p className="text-sm">Contenido de {tab.label}</p>}
+      />
+    );
+  },
+};
+
+export const SinPaneles: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Sin `renderPanel` ni `TabPanel`: las pestañas sólo cambian qué se lista (el `ListTabs` de DEVA). Cada una admite un ícono y un contador, que con 0 no se ve.',
+      },
+    },
+  },
+  args: { label: 'Vistas', tabs: [], value: 'daily', onChange: () => undefined },
+  render: () => {
+    const [value, setValue] = useState('daily');
+    return (
+      <Tabs
+        label="Vistas"
+        value={value}
+        onChange={setValue}
+        tabs={[
+          { id: 'daily', label: 'Del día', icon: <PrintIcon />, count: 3 },
+          { id: 'date', label: 'Por fecha', icon: <CalendarIcon />, count: 0 },
+          { id: 'range', label: 'Por rango' },
+        ]}
       />
     );
   },

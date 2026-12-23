@@ -69,3 +69,24 @@ export const VecinasYBordes: Story = {
     );
   },
 };
+
+export const DeTabla: Story = {
+  args: { page: 1, onChange: () => undefined },
+  render: () => (
+    <div className="space-y-4">
+      <Pagination
+        variant="simple"
+        showFirstLast
+        page={2}
+        pageSize={25}
+        total={1300}
+        pageSizeOptions={[25, 50, 100]}
+        onPageSizeChange={() => {}}
+        onChange={() => {}}
+      />
+      <Pagination variant="simple" page={1} pageSize={25} total={-1} onChange={() => {}} />
+      <Pagination variant="simple" page={1} pageSize={25} total={0} onChange={() => {}} />
+      <Pagination showFirstLast page={5} pageSize={25} total={300} onChange={() => {}} />
+    </div>
+  ),
+};

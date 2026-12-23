@@ -438,7 +438,7 @@ describe('500 filas', () => {
     fireEvent.click(next());
     const elapsed = performance.now() - start;
     expect(screen.getByText('26–50 de 500')).toBeInTheDocument();
-    expect(screen.getByText('500 marcadas')).toBeInTheDocument();
+    expect(screen.getByText('Selección: 500')).toBeInTheDocument();
     expect(within(element).getAllByRole('checkbox')).toHaveLength(26);
     expect(elapsed).toBeLessThan(1000);
   });

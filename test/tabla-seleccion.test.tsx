@@ -226,21 +226,21 @@ describe('barra de selección', () => {
     const onChange = vi.fn();
     const bar = vi.fn((ids: readonly string[]) => <button type="button">{`Imprimir ${ids.join(',')}`}</button>);
     render(<Harness onChange={onChange} selectionBar={bar} />);
-    expect(screen.queryByText(/marcada/)).toBeNull();
+    expect(screen.queryByText(/Selección/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Desmarcar todo' })).toBeNull();
     fireEvent.click(box('Marcar orden 9'));
-    expect(screen.getByText('1 marcada')).toBeInTheDocument();
+    expect(screen.getByText('Selección: 1')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Imprimir b' })).toBeInTheDocument();
     fireEvent.click(box('Marcar orden 10'));
-    expect(screen.getByText('2 marcadas')).toBeInTheDocument();
+    expect(screen.getByText('Selección: 2')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Desmarcar todo' }));
     expect(onChange).toHaveBeenLastCalledWith([]);
-    expect(screen.queryByText(/marcada/)).toBeNull();
+    expect(screen.queryByText(/Selección/)).toBeNull();
   });
 
   it('cuenta también las marcadas de otras páginas y acepta acciones fijas', () => {
     render(<Harness initial={['z', 'y', 'x']} selectionBar={<span>acciones</span>} />);
-    expect(screen.getByText('3 marcadas')).toBeInTheDocument();
+    expect(screen.getByText('Selección: 3')).toBeInTheDocument();
     expect(screen.getByText('acciones')).toBeInTheDocument();
   });
 
@@ -251,7 +251,7 @@ describe('barra de selección', () => {
     expect(header('Paciente')).toBeInTheDocument();
     expect(sortButton('Paciente')).toHaveAttribute('tabindex', '-1');
     expect(sortButton('Paciente').closest('[data-covered]')).not.toBeNull();
-    expect(screen.getByText('1 marcada').closest('[data-covered]')).toBeNull();
+    expect(screen.getByText('Selección: 1').closest('[data-covered]')).toBeNull();
     fireEvent.click(box('Marcar orden 9'));
     expect(sortButton('Paciente').closest('[data-covered]')).toBeNull();
   });

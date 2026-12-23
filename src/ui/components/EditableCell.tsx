@@ -181,7 +181,8 @@ export function EditableCell(props: EditableCellProps) {
     size: 'sm' as const,
     error: Boolean(invalid),
     'aria-describedby': invalid ? errorId : undefined,
-    wrapperClassName: 'w-0 min-w-full self-center [grid-area:1/1]',
+    // Fuera del flujo: el alto lo sigue dando el texto y la fila no crece al editar.
+    wrapperClassName: 'absolute inset-x-0 top-1/2 -translate-y-1/2',
     className: '[text-align:inherit]',
     onKeyDown: handleInputKey,
     onBlur: () => {
@@ -197,9 +198,9 @@ export function EditableCell(props: EditableCellProps) {
   return (
     <span data-no-row-click className={cx('inline-grid min-w-24 align-middle text-sm', className)}>
       {draft ? (
-        <span className="grid">
+        <span className="relative grid">
           {/* El texto de antes, invisible, sostiene el ancho de la columna. */}
-          <span aria-hidden className="invisible whitespace-nowrap [grid-area:1/1]">
+          <span aria-hidden className="invisible whitespace-nowrap">
             {text || '—'}
           </span>
           {numeric ? (
@@ -244,7 +245,7 @@ export function EditableCell(props: EditableCellProps) {
         <span
           id={errorId}
           role="alert"
-          className="mt-1 max-w-56 text-xs font-normal whitespace-normal text-deva-danger"
+          className={cx('max-w-56 text-xs font-normal whitespace-normal text-deva-danger', draft ? 'mt-3' : 'mt-1')}
         >
           {problem}
         </span>

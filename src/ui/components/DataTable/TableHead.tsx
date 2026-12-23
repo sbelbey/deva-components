@@ -13,7 +13,7 @@ export interface TableHeadProps<T> {
   onSort: (sort: DataTableSort | null) => void;
   selection?: { checked: boolean; indeterminate: boolean; disabled: boolean; onChange: (checked: boolean) => void };
   /** Con algo marcado: la barra que se monta sobre los nombres de columna. */
-  bar?: { count: number; actions: ReactNode; onClear: () => void };
+  bar?: { label: string; actions: ReactNode; onClear: () => void };
   expandable: boolean;
   chevron: boolean;
   sticky: boolean;
@@ -39,11 +39,11 @@ export function TableHead<T>({
         {selection && (
           <th scope="col" className={cx(cell, 'w-12 px-3.5 py-1')}>
             <div className="flex">
-              <Checkbox ariaLabel="Marcar todas" {...selection} />
+              <Checkbox className="flex" ariaLabel="Marcar todas" {...selection} />
             </div>
             {bar && (
               <div className="absolute top-1/2 left-12 flex -translate-y-1/2 items-center gap-3 text-left text-sm font-medium text-deva-ink">
-                <span className="font-semibold tabular-nums">{`${bar.count} ${bar.count === 1 ? 'marcada' : 'marcadas'}`}</span>
+                <span className="font-semibold tabular-nums">{bar.label}</span>
                 {bar.actions}
                 <Button variant="quiet" tone="action" size="sm" onClick={bar.onClear}>
                   Desmarcar todo
