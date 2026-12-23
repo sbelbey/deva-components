@@ -16,6 +16,12 @@
   - `parseLocaleNumber` y `formatLocaleNumber` (nuevos): una sola forma de leer y escribir números para todas las aplicaciones («1.785» es mil setecientos ochenta y cinco; «785.16» tiene decimales).
   - `RadioGroup` (una opción entre varias, también como tarjetas), `FieldGroup` (título para un grupo de campos), `ToggleGroup` (varias opciones a la vez) y `ToggleButton` (botón de encendido y apagado), nuevos.
   - `SegmentedControl` suma íconos, opciones deshabilitadas, un alto de 44 píxeles, ancho completo, ayuda y error.
+- Tanda 5A de DEVA-235 (DEVA-939), la tabla:
+  - `DataTable` ahora puede reemplazar las grillas y las tablas de DEVA: se ordena por columna (en español, sin importar acentos, con los vacíos al final), se marcan filas (también un tramo con Mayús) con una barra de acciones, pagina sola, muestra totales al pie, filas que se abren, fila resaltada y con fondo de aviso, renglones de carga, error con «Reintentar», cabecera fija cuando tiene un alto máximo y una sombra cuando hay más hacia un costado.
+  - La fila se abre con clic o Enter, pero ya no cuando se toca un botón, un link o un campo de adentro, ni cuando se está seleccionando texto para copiarlo. Con el teclado la tabla es una sola parada de Tab y las filas se recorren con las flechas.
+  - `RowActions` (nuevo): los botones de la derecha de cada fila.
+  - `EditableCell` (nuevo): editar un valor en la misma celda. Si al guardar falla, vuelve al valor anterior y dice por qué.
+  - 155 pruebas nuevas; se rompió el código a propósito de 304 formas y las pruebas las detectan todas.
 - Tanda 4A de DEVA-235 (DEVA-935), piezas chicas de presentación y la ventanita:
   - `Divider` (nuevo): línea divisoria, sola, parada o con un texto en el medio; también hace de título de sección de un formulario.
   - `ProgressBar` (nuevo): barra de avance con o sin porcentaje conocido.

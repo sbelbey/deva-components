@@ -77,7 +77,19 @@ export type { AuthLayoutProps } from './components/AuthLayout';
 export { BrandLockup } from './components/BrandLockup';
 export type { BrandLockupProps } from './components/BrandLockup';
 export { Cell, DataTable } from './components/DataTable';
-export type { DataTableColumn, DataTableProps } from './components/DataTable';
+export type {
+  DataTableColumn,
+  DataTableDensity,
+  DataTablePagination,
+  DataTableProps,
+  DataTableSelection,
+  DataTableSort,
+  DataTableTone,
+} from './components/DataTable';
+export { RowActions } from './components/RowActions';
+export type { RowActionsProps } from './components/RowActions';
+export { EditableCell } from './components/EditableCell';
+export type { EditableCellProps } from './components/EditableCell';
 export { FilterToolbar } from './components/FilterToolbar';
 export type { FilterToolbarProps } from './components/FilterToolbar';
 export { ListPage } from './components/ListPage';
