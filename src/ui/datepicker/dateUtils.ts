@@ -273,3 +273,19 @@ export function dateRangeError(
   if (maxDays && days > maxDays) return `El rango puede ser de hasta ${maxDays} ${maxDays === 1 ? 'día' : 'días'}.`;
   return null;
 }
+
+/** Suma (o resta) días a un día local. */
+export function addDays({ y, m, d }: Ymd, delta: number): Ymd {
+  const date = new Date(y, m - 1, d + delta);
+  return { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate() };
+}
+
+/** Lugar en la semana: 0 es lunes. */
+export function weekdayIndex({ y, m, d }: Ymd): number {
+  return (new Date(y, m - 1, d).getDay() + 6) % 7;
+}
+
+/** El lunes de la semana de un día. */
+export function weekStart(day: Ymd): Ymd {
+  return addDays(day, -weekdayIndex(day));
+}
