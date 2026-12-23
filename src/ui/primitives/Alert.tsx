@@ -16,6 +16,10 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
   closeLabel?: string;
   /** Reemplaza el ícono del tono; `false` lo saca. */
   icon?: ReactNode | false;
+  /** Sin esquinas redondas (de lado a lado). */
+  square?: boolean;
+  /** Más bajo. */
+  dense?: boolean;
 }
 
 // Fondo (y borde) por un lado y tinta por otro: la tinta va también en el bloque de texto.
@@ -52,6 +56,8 @@ export function Alert({
   onClose,
   closeLabel = 'Cerrar',
   icon,
+  square = false,
+  dense = false,
   role,
   className,
   ...props
@@ -62,7 +68,14 @@ export function Alert({
   return (
     <div
       role={role ?? (tone === 'error' ? 'alert' : 'status')}
-      className={cx('flex items-start gap-3 rounded-deva px-4 py-3 text-sm', surface, ink, className)}
+      className={cx(
+        'flex items-start gap-3 px-4 text-sm',
+        !square && 'rounded-deva',
+        dense ? 'py-1' : 'py-3',
+        surface,
+        ink,
+        className,
+      )}
       {...props}
     >
       {shownIcon && (

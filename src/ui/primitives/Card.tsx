@@ -9,6 +9,8 @@ export interface CardProps extends Omit<HTMLAttributes<HTMLElement>, 'onClick'> 
   onClick?: () => void;
   /** Fuerza o apaga el comportamiento de botón. Por defecto, es interactiva si tiene `onClick`. */
   interactive?: boolean;
+  /** Borde de acción, para destacarla. */
+  highlighted?: boolean;
 }
 
 const PADDINGS = { none: 'p-0', sm: 'p-3', md: 'p-5' } as const;
@@ -23,6 +25,7 @@ export function Card({
   padding = 'md',
   onClick,
   interactive,
+  highlighted = false,
   className,
   onKeyDown,
   children,
@@ -47,7 +50,8 @@ export function Card({
       onClick={isInteractive ? onClick : undefined}
       onKeyDown={isInteractive ? handleKeyDown : onKeyDown}
       className={cx(
-        'rounded-deva border border-deva-line bg-deva-surface font-deva text-deva-ink shadow-deva-sm',
+        'rounded-deva border bg-deva-surface font-deva text-deva-ink shadow-deva-sm',
+        highlighted ? 'border-deva-action' : 'border-deva-line',
         PADDINGS[padding],
         isInteractive &&
           'cursor-pointer transition-shadow hover:shadow-deva-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-deva-action',

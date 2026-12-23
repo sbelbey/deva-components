@@ -85,6 +85,17 @@ describe('Avatar: nombre, tamaño y color', () => {
     );
   });
 
+  it('sólo el par gris claro lleva borde: en oscuro casi no se distingue de la tarjeta', () => {
+    for (const name of names) {
+      const { container, unmount } = render(<Avatar name={name} />);
+      const classes = (container.firstElementChild as HTMLElement).className.split(' ');
+      const pale = classes.includes('bg-deva-surface-2');
+      expect(classes.includes('border'), name).toBe(pale);
+      expect(classes.includes('border-deva-ink-soft/50'), name).toBe(pale);
+      unmount();
+    }
+  });
+
   it('el reparto no depende sólo del largo ni de la primera letra', () => {
     const same = ['Abel', 'Abem', 'Aben', 'Abeo'];
     expect(new Set(same.map(colorsOf)).size).toBe(4);
