@@ -19,7 +19,9 @@ describe('Button', () => {
     const button = screen.getByRole('button');
     expect(button).toHaveProperty('disabled', true);
     expect(screen.getByRole('img', { name: 'Ingresando' })).toBeTruthy();
-    expect(screen.queryByText('Ok')).toBeNull();
+    // El texto sigue ocupando lugar (el botón no cambia de ancho) pero no se ve ni se lee.
+    expect(screen.getByText('Ok').closest('[aria-hidden="true"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ingresando' })).toBe(button);
   });
 });
 
