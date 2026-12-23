@@ -30,12 +30,54 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-  { id: '1', name: 'ACOSTA MARÍA BELÉN', dni: 32418765, file: 990002, insurance: 'INSSSEP', room: '101', sector: '1P PRIMER PISO', admission: 296793, since: '12/10/2026' },
+  {
+    id: '1',
+    name: 'ACOSTA MARÍA BELÉN',
+    dni: 32418765,
+    file: 990002,
+    insurance: 'INSSSEP',
+    room: '101',
+    sector: '1P PRIMER PISO',
+    admission: 296793,
+    since: '12/10/2026',
+  },
   { id: '2', name: 'ACOSTA MARIELA', dni: 38107431, file: 990028, insurance: 'OSDE' },
-  { id: '3', name: 'AGUIRRE VALENTINA MICAELA', dni: 48203771, file: 990016, insurance: 'UNNE', room: '102A', sector: '1P PRIMER PISO', admission: 296531, since: '20/10/2026', until: '27/10/2026' },
-  { id: '4', name: 'ÁLVAREZ MARÍA', dni: 90000370, file: 40155031, insurance: 'INSSSEP', room: '108B', sector: '2P SEGUNDO PISO', admission: 296439, since: '18/10/2026', notInList: true },
+  {
+    id: '3',
+    name: 'AGUIRRE VALENTINA MICAELA',
+    dni: 48203771,
+    file: 990016,
+    insurance: 'UNNE',
+    room: '102A',
+    sector: '1P PRIMER PISO',
+    admission: 296531,
+    since: '20/10/2026',
+    until: '27/10/2026',
+  },
+  {
+    id: '4',
+    name: 'ÁLVAREZ MARÍA',
+    dni: 90000370,
+    file: 40155031,
+    insurance: 'INSSSEP',
+    room: '108B',
+    sector: '2P SEGUNDO PISO',
+    admission: 296439,
+    since: '18/10/2026',
+    notInList: true,
+  },
   { id: '5', name: 'AYALA BRENDA YAMILA', dni: 42887615, file: 990023, insurance: 'PARTICULAR' },
-  { id: '6', name: 'BENÍTEZ CARLOS RUBÉN', dni: 12604871, file: 990009, insurance: 'CALENO', room: '113A', sector: '2P SEGUNDO PISO', admission: 296830, since: '25/10/2026' },
+  {
+    id: '6',
+    name: 'BENÍTEZ CARLOS RUBÉN',
+    dni: 12604871,
+    file: 990009,
+    insurance: 'CALENO',
+    room: '113A',
+    sector: '2P SEGUNDO PISO',
+    admission: 296830,
+    since: '25/10/2026',
+  },
 ];
 
 type Status = 'all' | 'in' | 'out' | 'none';
@@ -47,9 +89,22 @@ const STATUS = [
 ] as const;
 
 const COLUMNS: DataTableColumn<Row>[] = [
-  { key: 'patient', header: 'Paciente', cell: (r) => <Cell primary={r.name} secondary={`DNI ${r.dni} · Ficha ${r.file}`} /> },
-  { key: 'insurance', header: 'Obra social', cell: (r) => <span className="text-sm text-deva-ink">{r.insurance}</span> },
-  { key: 'where', header: 'Ubicación', cell: (r) => (r.room ? <Cell primary={r.room} secondary={r.sector} /> : <span className="text-deva-ink-soft/60">—</span>) },
+  {
+    key: 'patient',
+    header: 'Paciente',
+    cell: (r) => <Cell primary={r.name} secondary={`DNI ${r.dni} · Ficha ${r.file}`} />,
+  },
+  {
+    key: 'insurance',
+    header: 'Obra social',
+    cell: (r) => <span className="text-sm text-deva-ink">{r.insurance}</span>,
+  },
+  {
+    key: 'where',
+    header: 'Ubicación',
+    cell: (r) =>
+      r.room ? <Cell primary={r.room} secondary={r.sector} /> : <span className="text-deva-ink-soft/60">—</span>,
+  },
   {
     key: 'status',
     header: 'Internación',
@@ -101,11 +156,25 @@ function Demo({ empty = false }: { empty?: boolean }) {
       actions={<Button>Importar internados</Button>}
     >
       <FilterToolbar
-        search={<SearchField label="Buscar paciente" placeholder="Buscar por apellido, nombre, DNI o ficha" value={search} onChange={setSearch} />}
+        search={
+          <SearchField
+            label="Buscar paciente"
+            placeholder="Buscar por apellido, nombre, DNI o ficha"
+            value={search}
+            onChange={setSearch}
+          />
+        }
         primaryFilter={<SegmentedControl label="Estado" value={status} options={STATUS} onChange={setStatus} />}
         activeMoreFilters={sector ? 1 : 0}
         onClearMoreFilters={() => setSector('')}
-        moreFilters={<TextField label="Sector" value={sector} onChange={(e) => setSector(e.target.value)} wrapperClassName="w-52" />}
+        moreFilters={
+          <TextField
+            label="Sector"
+            value={sector}
+            onChange={(e) => setSector(e.target.value)}
+            wrapperClassName="w-52"
+          />
+        }
       />
       <DataTable
         label="Pacientes"
@@ -113,12 +182,16 @@ function Demo({ empty = false }: { empty?: boolean }) {
         rows={rows}
         rowKey={(r) => r.id}
         onRowClick={() => undefined}
-        footer={`1–${rows.length} de ${rows.length}`}
+        footer={rows.length === 0 ? 'Sin resultados' : `1–${rows.length} de ${rows.length}`}
         empty={
           <>
             <p className="text-base font-semibold text-deva-ink">No hay pacientes con esos filtros</p>
             {hasFilters && (
-              <button type="button" onClick={clearAll} className="mt-2 text-sm font-medium text-deva-action hover:underline">
+              <button
+                type="button"
+                onClick={clearAll}
+                className="mt-2 text-sm font-medium text-deva-action hover:underline"
+              >
                 Limpiar filtros
               </button>
             )}

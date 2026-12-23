@@ -1,5 +1,24 @@
 # Changelog
 
+## [Sin publicar] (1.5.0)
+
+### Corregido
+- La etiqueta de los campos (texto, área de texto, lista, fecha y selección múltiple) ya no deja un rectángulo blanco al subir al borde, ni sobre el fondo de la página ni sobre una tarjeta (DEVA-934).
+- Un campo deshabilitado se ve apagado entero, etiqueta incluida, también cuando se deshabilita todo un bloque del formulario. El texto de ayuda se sigue leyendo normal.
+- La etiqueta de estado «sólo contorno» ahora muestra su borde, y la última línea de los esqueletos de carga se ve más corta.
+- El fondo de los diálogos ya no se desenfoca: es el mismo que el del panel lateral y pesa menos en computadoras viejas.
+- El ancho que la aplicación le pide a una lista (`Select`) ahora se respeta; antes se ignoraba. Lo mismo el ancho de un buscador, el de la selección múltiple y el tamaño del indicador de carga.
+- Una casilla con error tiene el borde rojo, marcada o no, y los lectores de pantalla avisan el error aunque no haya texto de ayuda.
+- La etiqueta de una lista (`Select`) se pone azul al elegirla o abrirla, como la de los demás campos.
+- El área de texto que crece sola ya no muestra la manija para agrandarla.
+- En el calendario, el año elegido se sigue leyendo al pasarle el mouse.
+- La etiqueta de estado gris «sólo contorno» tiene un borde que se ve.
+
+### Interno
+- Las pruebas fallan solas si dos estilos se pisan en el mismo elemento. Se quitaron los que sobraban sin cambiar cómo se ve cada pieza.
+- El catálogo usa la tipografía Inter, como las aplicaciones.
+- 114 pruebas nuevas; se rompió el código a propósito de 119 formas y las pruebas detectaron 118 (la restante no cambia nada que se pueda observar con los estilos actuales).
+
 ## [1.2.0] - 2026-12-02
 
 ### Agregado

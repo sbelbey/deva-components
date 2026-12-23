@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type { SearchOption } from '../../core/types';
-import { cx } from '../primitives/cx';
+import { cx, sets } from '../primitives/cx';
+import { FLOATING_LABEL } from '../primitives/floatingLabel';
 import { ChevronDownIcon, CloseIcon } from '../primitives/icons';
 import { useAnchorRect } from '../primitives/useAnchorRect';
 import type { ComboboxFieldProps, ComboboxSearch } from './Combobox';
@@ -305,7 +306,7 @@ export function MultiCombobox<T>({
     : { position: 'fixed' as const, visibility: 'hidden' as const };
 
   return (
-    <div className={cx('group w-full', className)}>
+    <div className={cx('group', !sets(className, 'w') && 'w-full', className)}>
       <div
         ref={anchorRef}
         onFocus={() => setFocused(true)}
@@ -314,12 +315,11 @@ export function MultiCombobox<T>({
           if (!disabled) innerRef.current?.focus();
         }}
         className={cx(
-          'relative flex flex-wrap items-center gap-1 rounded-deva border bg-deva-surface py-1.5 pr-[5.25rem] pl-2.5 text-deva-ink transition-[border-color,box-shadow] duration-150',
+          'relative flex flex-wrap items-center gap-1 rounded-deva border has-[>input:disabled]:opacity-60 bg-deva-surface py-1.5 pr-[5.25rem] pl-2.5 text-deva-ink transition-[border-color,box-shadow] duration-150',
           compact ? 'min-h-10 text-sm' : 'min-h-14 text-base',
           error
             ? 'border-deva-danger focus-within:shadow-[inset_0_0_0_1px_var(--deva-danger)]'
             : 'border-deva-ink-soft/50 hover:border-deva-ink-soft focus-within:border-deva-action focus-within:shadow-[inset_0_0_0_1px_var(--deva-action)]',
-          disabled && 'opacity-60',
         )}
       >
         <label
@@ -328,8 +328,8 @@ export function MultiCombobox<T>({
             compact
               ? 'sr-only'
               : [
-                  'pointer-events-none absolute bg-deva-surface px-1 transition-all duration-150',
-                  floated ? 'top-0 left-3 -translate-y-1/2 text-xs' : 'top-1/2 left-3.5 -translate-y-1/2 text-base',
+                  FLOATING_LABEL,
+                  floated ? '-top-px left-3 -translate-y-1/2 text-xs' : 'top-1/2 left-3.5 -translate-y-1/2 text-base',
                   floated && focused && !error ? 'text-deva-action' : 'text-deva-ink-soft',
                 ].join(' '),
           )}
@@ -424,7 +424,7 @@ export function MultiCombobox<T>({
               if (open) handleClose();
               else handleOpen();
             }}
-            className="flex size-8 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink disabled:opacity-50"
+            className="flex size-8 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink"
           >
             <ChevronDownIcon className={cx('size-4 transition-transform duration-150', open && 'rotate-180')} />
           </button>

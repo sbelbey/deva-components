@@ -1,9 +1,8 @@
 import { forwardRef, type InputHTMLAttributes } from 'react';
-import { cx } from './cx';
+import { cx, sets } from './cx';
 import { CloseIcon, SearchIcon } from './icons';
 
-export interface SearchFieldProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange'> {
+export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'value' | 'onChange'> {
   value: string;
   onChange: (value: string) => void;
   /** Nombre para lectores de pantalla ("Buscar paciente"). */
@@ -19,7 +18,14 @@ export const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(functi
   ref,
 ) {
   return (
-    <div className={cx('relative w-full max-w-[440px]', wrapperClassName)}>
+    <div
+      className={cx(
+        'relative',
+        !sets(wrapperClassName, 'w') && 'w-full',
+        !sets(wrapperClassName, 'max-w') && 'max-w-[440px]',
+        wrapperClassName,
+      )}
+    >
       <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-deva-ink-soft" />
       <input
         ref={ref}

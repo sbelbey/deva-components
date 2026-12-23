@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, type TextareaHTMLAttributes } from 'react';
 import { cx } from './cx';
+import { FLOATING_LABEL } from './floatingLabel';
 
 export interface TextareaProps extends Omit<
   TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -62,7 +63,7 @@ export function Textarea({
   const atLimit = maxLength !== undefined && value.length >= maxLength;
   return (
     <div className={wrapperClassName}>
-      <div className="relative">
+      <div className="relative has-[>textarea:disabled]:opacity-60">
         <textarea
           ref={ref}
           id={inputId}
@@ -77,18 +78,21 @@ export function Textarea({
             resize();
           }}
           className={cx(
-            'peer block w-full resize-y rounded-deva border bg-deva-surface px-3.5 py-4 text-base leading-6 text-deva-ink transition-[border-color,box-shadow] duration-150 focus:outline-none disabled:opacity-60',
+            'peer block w-full rounded-deva border bg-deva-surface px-3.5 py-4 text-base leading-6 text-deva-ink transition-[border-color,box-shadow] duration-150 focus:outline-none',
             error
               ? 'border-deva-danger focus:shadow-[inset_0_0_0_1px_var(--deva-danger)]'
               : 'border-deva-ink-soft/50 hover:border-deva-ink-soft focus:border-deva-action focus:shadow-[inset_0_0_0_1px_var(--deva-action)]',
-            autoGrow && 'resize-none',
+            autoGrow ? 'resize-none' : 'resize-y',
             className,
           )}
           {...props}
         />
         <label
           htmlFor={inputId}
-          className="pointer-events-none absolute top-4 left-3.5 origin-left bg-deva-surface px-1 text-base text-deva-ink-soft transition-all duration-150 peer-focus:top-0 peer-focus:left-3 peer-focus:-translate-y-1/2 peer-focus:text-xs peer-focus:text-deva-action peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:left-3 peer-not-placeholder-shown:-translate-y-1/2 peer-not-placeholder-shown:text-xs"
+          className={cx(
+            FLOATING_LABEL,
+            'top-4 left-3.5 origin-left text-base text-deva-ink-soft peer-focus:top-0 peer-focus:left-3 peer-focus:-translate-y-1/2 peer-focus:text-xs peer-focus:text-deva-action peer-not-placeholder-shown:top-0 peer-not-placeholder-shown:left-3 peer-not-placeholder-shown:-translate-y-1/2 peer-not-placeholder-shown:text-xs',
+          )}
         >
           {label}
         </label>

@@ -48,6 +48,7 @@
     "react-dom": ">=18"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.0",
     "@storybook/addon-a11y": "^10.6.5",
     "@storybook/addon-docs": "^10.6.5",
     "@storybook/react-vite": "^10.6.5",
@@ -60,6 +61,7 @@
     "date-fns": "^4.4.0",
     "deva-design": "github:sbelbey/deva-design#v1.1.0",
     "jsdom": "^29.1.1",
+    "postcss": "^8.5.32",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "storybook": "^10.6.5",

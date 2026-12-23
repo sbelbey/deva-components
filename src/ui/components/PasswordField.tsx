@@ -63,7 +63,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(fu
           onClick={() => setVisible((value) => !value)}
           aria-label={visible ? hideLabel : showLabel}
           aria-pressed={visible}
-          className="flex size-9 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 disabled:opacity-50"
+          className="flex size-9 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2"
         >
           <EyeIcon off={visible} />
         </button>

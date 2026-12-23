@@ -411,7 +411,7 @@ export function Combobox<T>({
                   if (open) handleClose();
                   else handleOpen();
                 }}
-                className="flex size-8 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink disabled:opacity-50"
+                className="flex size-8 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink"
               >
                 <ChevronDownIcon className={cx('size-4 transition-transform duration-150', open && 'rotate-180')} />
               </button>

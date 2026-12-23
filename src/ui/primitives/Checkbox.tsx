@@ -72,10 +72,8 @@ export function Checkbox({
             aria-hidden
             className={cx(
               'flex size-5 items-center justify-center rounded border-2 transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-deva-action',
-              filled
-                ? 'border-deva-action bg-deva-action text-deva-on-action'
-                : 'border-deva-ink-soft/60 bg-deva-surface',
-              error && !filled && 'border-deva-danger',
+              filled ? 'bg-deva-action text-deva-on-action' : 'bg-deva-surface',
+              error ? 'border-deva-danger' : filled ? 'border-deva-action' : 'border-deva-ink-soft/60',
             )}
           >
             {filled && (

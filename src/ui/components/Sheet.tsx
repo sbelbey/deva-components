@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { BACKDROP } from '../primitives/backdrop';
 import { cx } from '../primitives/cx';
 import { CloseIcon } from '../primitives/icons';
 import { useModalBehavior, type ModalCloseReason } from '../primitives/useModalBehavior';
@@ -60,11 +61,7 @@ export function Sheet({
   if (!open) return null;
 
   return createPortal(
-    <div
-      data-testid="sheet-backdrop"
-      className={cx('fixed inset-0 z-[1400] flex bg-black/40', side === 'bottom' && 'flex-col')}
-      {...backdropProps}
-    >
+    <div data-testid="sheet-backdrop" className={cx(BACKDROP, side === 'bottom' && 'flex-col')} {...backdropProps}>
       <div
         ref={panelRef}
         role="dialog"

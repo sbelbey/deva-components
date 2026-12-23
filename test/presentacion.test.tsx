@@ -351,23 +351,18 @@ describe('Skeleton', () => {
 
   it('SkeletonText dibuja las líneas pedidas (3 por defecto) con la última más corta', () => {
     const { container, rerender } = render(<SkeletonText />);
-    let lines = container.querySelectorAll('[data-variant="text"]');
-    expect(lines).toHaveLength(3);
-    expect(lines[0]).not.toHaveClass('w-3/5');
-    expect(lines[1]).not.toHaveClass('w-3/5');
-    expect(lines[2]).toHaveClass('w-3/5');
+    const widths = () =>
+      Array.from(container.querySelectorAll<HTMLElement>('[data-variant="text"]'), (line) => line.style.width);
+    expect(widths()).toEqual(['', '', '60%']);
     rerender(<SkeletonText lines={5} />);
-    lines = container.querySelectorAll('[data-variant="text"]');
-    expect(lines).toHaveLength(5);
-    expect(lines[4]).toHaveClass('w-3/5');
-    expect(lines[3]).not.toHaveClass('w-3/5');
+    expect(widths()).toEqual(['', '', '', '', '60%']);
   });
 
   it('SkeletonText con una sola línea la deja completa', () => {
     const { container } = render(<SkeletonText lines={1} />);
-    const lines = container.querySelectorAll('[data-variant="text"]');
+    const lines = container.querySelectorAll<HTMLElement>('[data-variant="text"]');
     expect(lines).toHaveLength(1);
-    expect(lines[0]).not.toHaveClass('w-3/5');
+    expect(lines[0].style.width).toBe('');
   });
 
   it('SkeletonGroup anuncia la carga como status con texto sólo para lectores', () => {

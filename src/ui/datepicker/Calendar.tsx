@@ -155,8 +155,8 @@ export function Calendar({ selected, onSelect, isDisabled, onEscape }: CalendarP
                 setYearView(false);
               }}
               className={cx(
-                'h-9 rounded-full text-sm hover:bg-deva-surface-2 focus-visible:outline-2 focus-visible:outline-deva-action',
-                year === view.y && 'bg-deva-action font-semibold text-deva-on-action hover:bg-deva-action',
+                'h-9 rounded-full text-sm focus-visible:outline-2 focus-visible:outline-deva-action',
+                year === view.y ? 'bg-deva-action font-semibold text-deva-on-action' : 'hover:bg-deva-surface-2',
                 year === now.y && year !== view.y && 'border border-deva-ink-soft/50',
               )}
             >

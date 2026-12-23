@@ -25,7 +25,7 @@ const TONES = {
   neutral: {
     soft: 'bg-deva-surface-2 text-deva-ink-soft',
     solid: 'bg-deva-ink-soft text-deva-surface',
-    outline: 'border-deva-line text-deva-ink-soft',
+    outline: 'border-deva-ink-soft/50 text-deva-ink-soft',
     dot: 'bg-deva-ink-soft',
   },
   info: {
@@ -84,8 +84,8 @@ export function Badge({
       data-variant={variant}
       data-size={size}
       className={cx(
-        'inline-flex items-center rounded-full border border-transparent font-medium whitespace-nowrap',
-        variant === 'outline' ? `bg-transparent ${palette.outline}` : palette[variant],
+        'inline-flex items-center rounded-full border font-medium whitespace-nowrap',
+        variant === 'outline' ? `bg-transparent ${palette.outline}` : `border-transparent ${palette[variant]}`,
         SIZES[size],
         className,
       )}

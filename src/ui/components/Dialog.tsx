@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { BACKDROP } from '../primitives/backdrop';
 import { cx } from '../primitives/cx';
 import { CloseIcon } from '../primitives/icons';
 import { useModalBehavior, type ModalCloseReason } from '../primitives/useModalBehavior';
@@ -57,11 +58,7 @@ export function Dialog({
   if (!open) return null;
 
   return createPortal(
-    <div
-      data-testid="dialog-backdrop"
-      className="fixed inset-0 z-[1400] flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
-      {...backdropProps}
-    >
+    <div data-testid="dialog-backdrop" className={cx(BACKDROP, 'items-center justify-center p-4')} {...backdropProps}>
       <div
         ref={panelRef}
         role="dialog"

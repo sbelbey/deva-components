@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cx } from '../primitives/cx';
+import { FLOATING_LABEL } from '../primitives/floatingLabel';
 import { useAnchorRect } from '../primitives/useAnchorRect';
 import { Calendar } from './Calendar';
 import {
@@ -263,14 +264,13 @@ export function DatePicker({
           }
         }}
         className={cx(
-          'relative flex items-center rounded-deva border bg-deva-surface text-deva-ink transition-[border-color,box-shadow] duration-150',
+          'relative flex items-center rounded-deva border has-[>button:disabled]:opacity-60 bg-deva-surface text-deva-ink transition-[border-color,box-shadow] duration-150',
           compact ? 'h-10 text-sm' : 'h-14 text-base',
           startIcon ? 'pl-11' : 'pl-3.5',
           'pr-12',
           error
             ? 'border-deva-danger focus-within:shadow-[inset_0_0_0_1px_var(--deva-danger)]'
             : 'border-deva-ink-soft/50 hover:border-deva-ink-soft focus-within:border-deva-action focus-within:shadow-[inset_0_0_0_1px_var(--deva-action)]',
-          disabled && 'opacity-60',
         )}
       >
         {startIcon && (
@@ -282,9 +282,9 @@ export function DatePicker({
           <span
             aria-hidden
             className={cx(
-              'pointer-events-none absolute bg-deva-surface px-1 transition-all duration-150',
+              FLOATING_LABEL,
               floated
-                ? 'top-0 left-3 -translate-y-1/2 text-xs'
+                ? '-top-px left-3 -translate-y-1/2 text-xs'
                 : cx('top-1/2 -translate-y-1/2 text-base', startIcon ? 'left-11' : 'left-3.5'),
               floated && focused && !error ? 'text-deva-action' : 'text-deva-ink-soft',
             )}
@@ -344,7 +344,7 @@ export function DatePicker({
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
-          className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink focus-visible:outline-2 focus-visible:outline-deva-action disabled:opacity-50"
+          className="absolute top-1/2 right-2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-deva-ink-soft hover:bg-deva-surface-2 hover:text-deva-ink focus-visible:outline-2 focus-visible:outline-deva-action"
         >
           <CalendarIcon />
         </button>

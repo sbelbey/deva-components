@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { cx } from '../primitives/cx';
+import { cx, sets } from '../primitives/cx';
+import { FLOATING_LABEL } from '../primitives/floatingLabel';
 import { ChevronDownIcon } from '../primitives/icons';
 import {
   firstEnabled,
@@ -193,15 +194,15 @@ export function Select({
   const labelClasses = compact
     ? 'sr-only'
     : cx(
-        'pointer-events-none absolute -translate-y-1/2 bg-deva-surface px-1 text-deva-ink-soft transition-all duration-150',
+        FLOATING_LABEL,
+        '-translate-y-1/2',
         floated ? 'top-0 left-3 text-xs' : 'top-1/2 left-3.5 text-base',
-        (focused || open) && !error && 'text-deva-action',
-        error && 'text-deva-danger',
+        (focused || open) && !error ? 'text-deva-action' : 'text-deva-ink-soft',
       );
 
   return (
-    <div className={cx('w-full', className)}>
-      <div ref={anchorRef} className="relative">
+    <div className={cx(!sets(className, 'w') && 'w-full', className)}>
+      <div ref={anchorRef} className="relative has-[>button:disabled]:opacity-60">
         <button
           ref={buttonRef}
           id={baseId}
@@ -232,7 +233,7 @@ export function Select({
             close();
           }}
           className={cx(
-            'flex w-full items-center justify-between gap-2 rounded-deva border bg-deva-surface pr-3 pl-3.5 text-left text-deva-ink transition-[border-color,box-shadow] duration-150 focus:outline-none disabled:opacity-60',
+            'flex w-full items-center justify-between gap-2 rounded-deva border bg-deva-surface pr-3 pl-3.5 text-left text-deva-ink transition-[border-color,box-shadow] duration-150 focus:outline-none',
             compact ? 'h-10 text-sm' : 'h-14 text-base',
             error
               ? 'border-deva-danger focus:shadow-[inset_0_0_0_1px_var(--deva-danger)]'

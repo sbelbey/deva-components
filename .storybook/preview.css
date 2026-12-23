@@ -1,4 +1,9 @@
 @import 'tailwindcss';
+/* Inter, como la cargan las tres apps: sin esto el catálogo se ve en Arial. */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
 @import 'deva-design/tailwind.css';
 
 /* Clases de los componentes del paquete y de las páginas del catálogo. */
