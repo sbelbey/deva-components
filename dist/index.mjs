@@ -69,6 +69,10 @@ import {
   worksheetSearchText,
   worksheetToOption
 } from "./chunk-3YQ7S72T.mjs";
+import {
+  formatLocaleNumber,
+  parseLocaleNumber
+} from "./chunk-UKT24HK5.mjs";
 
 // src/core/useLocalSearch.ts
 function useLocalSearch(config) {
@@ -103,6 +107,7 @@ export {
   findProfileByShortcut,
   findStudyByExactCode,
   findWorksheetByCode,
+  formatLocaleNumber,
   insuranceLabel,
   insuranceSearchText,
   insuranceToOption,
@@ -127,6 +132,7 @@ export {
   parseDniData,
   parseDniDate,
   parseDniScan,
+  parseLocaleNumber,
   patientDni,
   patientFullName,
   patientId,

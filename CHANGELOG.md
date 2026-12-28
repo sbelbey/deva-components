@@ -1,6 +1,6 @@
 # Changelog
 
-## [Sin publicar] (1.5.0)
+## [1.3.0] - 2026-12-28
 
 ### Agregado
 - Tanda 3A-2 de DEVA-235 (DEVA-934), botones, globitos y avisos:
